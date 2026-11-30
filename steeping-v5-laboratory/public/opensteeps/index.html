@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Open Steeps · What is CREÅTIVE STEEPING?</title>
+<meta name="description" content="A steep into the new year as your self. Eight days of open steeping with Kamau, daily 12:30pm – 13:30pm ET, Dec 3 – Dec 10 2026. Free, on Google Meet.">
+<meta name="theme-color" content="#ECEBE6">
+<link rel="canonical" href="https://creativesteeping.com/opensteeps">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CREÅTIVE STEEPING">
+<meta property="og:title" content="What is CREÅTIVE STEEPING? A steep into the new year as your self.">
+<meta property="og:description" content="Eight days of open steeping with Kamau. Daily 12:30pm – 13:30pm ET, Dec 3 – Dec 10 2026. Free, on Google Meet.">
+<meta property="og:url" content="https://creativesteeping.com/opensteeps">
+<meta property="og:image" content="https://creativesteeping.com/opensteeps/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A white teacup of terracotta tea, stirred into a spiral, steam rising into a night of stars.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  /* The registration page lives in Google Apps Script; this page frames it on creativesteeping.com. */
+  html, body { margin: 0; height: 100%; background: #ECEBE6; }
+  body { font: 18px/1.6 Verdana, system-ui, sans-serif; color: #0B0B0B; }
+  #wait { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  #wait p { margin: 0; max-width: 28em; }
+  #wait a { color: #0B0B0B; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+</style>
+</head>
+<body>
+<div id="wait" role="status">
+  <p>The kettle is on. The registration page is opening.<br><br>
+  If it does not appear, <a id="direct" href="#">open the registration page directly</a>.</p>
+</div>
+<iframe id="reg" title="Open Steeps registration" allow="clipboard-write; fullscreen; autoplay; encrypted-media"></iframe>
+<noscript><p style="padding:24px">Please <a href="https://script.google.com/macros/s/AKfycbzRvMiFjWkNd_vq7goXbP9oXFYEq7ToguuxalqW97RasnB9uTKROYEGMuMfBWFSnhJP/exec?utm_source=direct">open the registration page directly</a>.</p></noscript>
+<script>
+  // The live Apps Script web app. After a new deployment the URL stays the same.
+  var APP = 'https://script.google.com/macros/s/AKfycbzRvMiFjWkNd_vq7goXbP9oXFYEq7ToguuxalqW97RasnB9uTKROYEGMuMfBWFSnhJP/exec';
+  // Short paths for each channel: /opensteeps/email, /opensteeps/ig, /opensteeps/in
+  var ALIASES = { email: 'email', ig: 'instagram', instagram: 'instagram', in: 'linkedin', linkedin: 'linkedin' };
+  var seg = location.pathname.replace(/\/+$/, '').split('/').pop().toLowerCase();
+  var source = ALIASES[seg] || 'direct';
+  var url = APP + '?utm_source=' + encodeURIComponent(source);
+  document.getElementById('direct').href = url;
+  var frame = document.getElementById('reg');
+  frame.addEventListener('load', function () { document.getElementById('wait').style.display = 'none'; });
+  frame.src = url;
+</script>
+</body>
+</html>
