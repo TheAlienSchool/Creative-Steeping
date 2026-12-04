@@ -95,8 +95,8 @@ const STEEP_SONIC_SIGNATURES = {
 // ==========================================
 const LEAD = 0.008;           // schedule voices 8ms ahead so every attack begins at true zero
 const TAIL_FADE = 0.06;       // every voice fades to silence over its final 60ms before stopping
-const MAX_VOICES = 40;        // polyphony budget; beyond this the oldest tails are faded out
-const STEAL_FADE = 0.08;      // how gently a stolen voice leaves
+const MAX_VOICES = 96;        // polyphony budget; beyond this the oldest (quietest) tails are faded out
+const STEAL_FADE = 0.25;      // how gently a stolen voice leaves
 const SUB_FLOOR_HZ = 55;      // sub-octave partners never sink below A1 (keeps headroom for music)
 const SPARKLE_CEILING_HZ = 3200; // "considering" sparkles stay below the ear's harshest band
 
@@ -575,8 +575,8 @@ function openVoice(E, start, end, { dry = 1, reverb = 1, delay = 1 } = {}) {
 }
 
 // As the field fills, each new gesture enters a little softer, so density reads as
-// richness rather than loudness. 1.0 when alone, about -2 dB with 20 voices ringing.
-const densityTrim = (E) => 1 / Math.sqrt(1 + E.voices.length * 0.03);
+// richness rather than loudness. 1.0 when alone, about -1.5 dB with 20 voices ringing.
+const densityTrim = (E) => 1 / Math.sqrt(1 + E.voices.length * 0.02);
 
 const safeNum = (n, fallback) => (typeof n === 'number' && !Number.isNaN(n) ? n : fallback);
 
@@ -665,7 +665,7 @@ export function useSonnetEngine(modeString, eqParams = { friction: 0, avian: 0, 
         const noteIndex = Math.abs(Math.floor(safeNum(keyCode, 50))) % scale.length;
         const freq = scale[noteIndex] * sig.pitchShift;
         const t = now + LEAD;
-        const end = t + sig.decay + 0.25;
+        const end = t + sig.decay + 0.4; // the original ring, then a fade from -43 dB to true silence
         const v = openVoice(E, t, end);
 
         const osc = ctx.createOscillator();
@@ -682,7 +682,7 @@ export function useSonnetEngine(modeString, eqParams = { friction: 0, avian: 0, 
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(0, t);
         gain.gain.linearRampToValueAtTime(0.15 * densityTrim(E), t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + sig.decay);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + sig.decay);
 
         osc.connect(filter);
         filter.connect(panner);
@@ -721,7 +721,7 @@ export function useSonnetEngine(modeString, eqParams = { friction: 0, avian: 0, 
             const gain = ctx.createGain();
             gain.gain.setValueAtTime(0, t);
             gain.gain.linearRampToValueAtTime((0.08 - (i * 0.02)) * trim, t + 0.05 + (i * 0.1));
-            gain.gain.exponentialRampToValueAtTime(0.0001, t + 6.0);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 6.0);
 
             osc.connect(filter);
             filter.connect(panner);
@@ -767,7 +767,7 @@ export function useSonnetEngine(modeString, eqParams = { friction: 0, avian: 0, 
         gain.gain.setValueAtTime(0, t);
         gain.gain.linearRampToValueAtTime(peak, t + attack);
         gain.gain.setValueAtTime(peak, t + attack + hold);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + attack + hold + decay);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + attack + hold + decay);
 
         filter.connect(panner);
         panner.connect(gain);
@@ -1075,7 +1075,7 @@ export function useSonnetEngine(modeString, eqParams = { friction: 0, avian: 0, 
         const { ctx } = E;
         const f = Math.max(SUB_FLOOR_HZ, safeNum(frequency, 174));
         const t = ctx.currentTime + LEAD;
-        const v = openVoice(E, t, t + 13.5, { delay: 0 });
+        const v = openVoice(E, t, t + 13.8, { delay: 0 });
         const osc = ctx.createOscillator();
         osc.type = 'sine';
         osc.frequency.value = f;
@@ -1086,7 +1086,7 @@ export function useSonnetEngine(modeString, eqParams = { friction: 0, avian: 0, 
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(0, t);
         gain.gain.linearRampToValueAtTime(0.18, t + 1.5);           // slow 1.5s swell
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 12.5);   // ancient decay
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 12.0);   // ancient decay
         osc.connect(filter);
         filter.connect(gain);
         gain.connect(v.out);
@@ -1108,7 +1108,7 @@ export function useSonnetEngine(modeString, eqParams = { friction: 0, avian: 0, 
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(0, t);
         gain.gain.linearRampToValueAtTime(0.12, t + 3.0);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 65.0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 65.0);
         const panner = ctx.createStereoPanner();
         panner.pan.setValueAtTime(-0.5, t);
         panner.pan.linearRampToValueAtTime(0.5, t + 60.0);
@@ -1231,7 +1231,7 @@ export function useSonnetEngine(modeString, eqParams = { friction: 0, avian: 0, 
             const gain = ctx.createGain();
             gain.gain.setValueAtTime(0, start);
             gain.gain.linearRampToValueAtTime(peak, start + attack);
-            gain.gain.exponentialRampToValueAtTime(0.0001, start + release);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + release);
             osc.connect(gain);
             gain.connect(v.out);
             v.play(osc, start);

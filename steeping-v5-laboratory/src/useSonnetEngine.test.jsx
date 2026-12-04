@@ -31,7 +31,7 @@ describe('Sonnet Engine :: tune-up', () => {
             e.setSymphonyTuning(true);
             e.setMasterVolume(3.3);
         });
-        expect(shared.E.voices.length).toBeLessThanOrEqual(40);
+        expect(shared.E.voices.length).toBeLessThanOrEqual(96);
 
         a.unmount();
         b.unmount();

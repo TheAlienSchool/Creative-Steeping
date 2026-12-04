@@ -1999,11 +1999,11 @@ const Sonnet = (() => {
   function voice(freq, type, decay, filt, pan, peak, at) {
     at = Math.max(at, ctx.currentTime + 0.008); // every attack begins at true zero
     const now = ctx.currentTime; voices = voices.filter(e => e > now);
-    peak /= Math.sqrt(1 + voices.length * 0.03); // density reads as richness, not loudness
+    peak /= Math.sqrt(1 + voices.length * 0.02); // density reads as richness, not loudness
     const end = at + decay + 0.3; voices.push(end);
     const o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner(), f = ctx.createBiquadFilter();
     o.type = type; o.frequency.value = freq; f.type = 'lowpass'; f.frequency.value = Math.min(freq * filt, 16000); p.pan.value = pan;
-    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, at + decay);
     g.gain.linearRampToValueAtTime(0, end - 0.02); // settle to true zero before the stop
     o.connect(f); f.connect(p); p.connect(g); g.connect(master); g.connect(rev); g.connect(del);
     o.start(at); o.stop(end);
