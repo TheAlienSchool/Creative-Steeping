@@ -1,6 +1,6 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
-import { useSonnetEngine, __sonicInternals } from './useSonnetEngine';
+import { useSonnetEngine, playVaporSweep, __sonicInternals } from './useSonnetEngine';
 
 const { compressorMakeupGain, makeSoftClipCurve, shared } = __sonicInternals;
 
@@ -28,6 +28,7 @@ describe('Sonnet Engine :: tune-up', () => {
             e.playRootForagingFrequency();
             e.setEssayistAmbient('current', 'oceanic');
             ['opening', 'current', 'depth', 'crystallizing'].forEach((p) => e.playEssayistTransition(p));
+            playVaporSweep(220);
             e.setSymphonyTuning(true);
             e.setMasterVolume(3.3);
         });

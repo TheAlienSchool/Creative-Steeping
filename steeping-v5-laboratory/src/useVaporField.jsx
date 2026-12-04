@@ -1,4 +1,5 @@
 import { useRef, useEffect, useCallback } from 'react';
+import { playVaporSweep } from './useSonnetEngine';
 
 // VAPOR — the register for real dissolve. Ported from the Afterlight instrument
 // (public/afterlight.html), where this exact particle + noise-sweep pair was proven:
@@ -21,8 +22,6 @@ export function useVaporField() {
   const ctxRef = useRef(null);
   const particlesRef = useRef([]);
   const rafRef = useRef(null);
-  const audioCtxRef = useRef(null);
-  const noiseBufferRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -78,10 +77,6 @@ export function useVaporField() {
     };
   }, []);
 
-  useEffect(() => () => {
-    if (audioCtxRef.current) audioCtxRef.current.close();
-  }, []);
-
   const burst = useCallback((clientX, clientY, colorHex) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -105,44 +100,9 @@ export function useVaporField() {
     }
   }, []);
 
-  const ensureAudio = useCallback(() => {
-    if (!audioCtxRef.current) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      const ctx = new AC();
-      const n = ctx.sampleRate; // 1s noise buffer
-      const buffer = ctx.createBuffer(1, n, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < n; i++) data[i] = Math.random() * 2 - 1;
-      audioCtxRef.current = ctx;
-      noiseBufferRef.current = buffer;
-    }
-    if (audioCtxRef.current.state === 'suspended') audioCtxRef.current.resume();
-    return audioCtxRef.current;
-  }, []);
-
-  const sweep = useCallback((rootFreq = 220) => {
-    const ctx = ensureAudio();
-    if (!ctx || !noiseBufferRef.current) return;
-    const now = ctx.currentTime;
-    const src = ctx.createBufferSource();
-    src.buffer = noiseBufferRef.current;
-    src.loop = true;
-    const filt = ctx.createBiquadFilter();
-    filt.type = 'bandpass';
-    filt.Q.value = 1.4;
-    const gain = ctx.createGain();
-    const dur = 0.22;
-    filt.frequency.setValueAtTime(rootFreq * 9, now);
-    filt.frequency.exponentialRampToValueAtTime(rootFreq * 2.2, now + dur * 0.75);
-    filt.frequency.exponentialRampToValueAtTime(rootFreq * 3.5, now + dur);
-    gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(0.05, now + dur * 0.15);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    src.connect(filt).connect(gain).connect(ctx.destination);
-    src.start(now);
-    src.stop(now + dur + 0.05);
-  }, [ensureAudio]);
+  // The sweep is voiced by the shared Sonnet instrument (one audio engine per page,
+  // routed through the mastering chain and the visitor's volume).
+  const sweep = useCallback((rootFreq = 220) => playVaporSweep(rootFreq), []);
 
   return { canvasRef, burst, sweep };
 }

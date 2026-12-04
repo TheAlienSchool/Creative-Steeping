@@ -1305,5 +1305,42 @@ export function useSonnetEngine(modeString, eqParams = { friction: 0, avian: 0, 
     };
 }
 
+// VAPOR SWEEP :: the breath of a dissolving word (paired with useVaporField's particles).
+// Plays through the shared instrument so it honours the visitor's volume and the
+// mastering chain. Silent until the instrument has been woken by the visitor.
+export function playVaporSweep(rootFreq = 220) {
+    const E = live();
+    if (!E || E.ctx.state !== 'running') return;
+    const { ctx } = E;
+    if (!E.vaporNoise) {
+        // 0.4s of white noise: longer than the gesture, so it never loops into a buzz
+        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.4), ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        E.vaporNoise = buf;
+    }
+    const f = Math.min(Math.max(safeNum(rootFreq, 220), 60), 1200);
+    const t = ctx.currentTime + LEAD;
+    const dur = 0.22;
+    const v = openVoice(E, t, t + dur + TAIL_FADE, { reverb: 0.3, delay: 0 });
+    const src = ctx.createBufferSource();
+    src.buffer = E.vaporNoise;
+    const filt = ctx.createBiquadFilter();
+    filt.type = 'bandpass';
+    filt.Q.value = 1.4;
+    filt.frequency.setValueAtTime(f * 9, t);
+    filt.frequency.exponentialRampToValueAtTime(f * 2.2, t + dur * 0.75);
+    filt.frequency.exponentialRampToValueAtTime(f * 3.5, t + dur);
+    const g = ctx.createGain();
+    // 0.1 through the master (0.5 by default) lands where the old direct 0.05 sat
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.1 * densityTrim(E), t + dur * 0.15);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(filt);
+    filt.connect(g);
+    g.connect(v.out);
+    v.play(src);
+}
+
 // Exposed for verification and tests only
 export const __sonicInternals = { compressorMakeupGain, makeSoftClipCurve, shared };
