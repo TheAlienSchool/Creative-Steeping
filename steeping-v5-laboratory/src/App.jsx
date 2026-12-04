@@ -142,9 +142,30 @@ class ErrorBoundary extends React.Component {
 // ==========================================
 // COMPONENT: GLOBAL STEEPING TIMER
 // ==========================================
+// Time Symphony lifts the instrument by about +6 dB over the default (0.5 -> 1.0), and
+// gives back the steeper's own volume when it ends. It used to drive the master to 3.3,
+// about +16 dB, which pushed the whole mix into clipping.
+const SYMPHONY_VOLUME = 1.0;
+
 const GlobalSteepingTimer = ({ m, playStrikingBowl, playConsideringHarmonic, playSandSonnet, instrumentMode, setSonicVolumeState, setSymphonyTuning }) => {
   const [activeTimer, setActiveTimer] = useState(null); // '5', '15', '22', '9'
   const [timeLeft, setTimeLeft] = useState(0);
+  const preSymphonyVolumeRef = useRef(null);
+
+  const enterSymphonyVolume = useCallback(() => {
+    if (!setSonicVolumeState) return;
+    setSonicVolumeState(v => {
+      if (preSymphonyVolumeRef.current === null) preSymphonyVolumeRef.current = v;
+      return Math.max(v, SYMPHONY_VOLUME);
+    });
+  }, [setSonicVolumeState]);
+
+  const leaveSymphonyVolume = useCallback(() => {
+    if (!setSonicVolumeState || preSymphonyVolumeRef.current === null) return;
+    const restore = preSymphonyVolumeRef.current;
+    preSymphonyVolumeRef.current = null;
+    setSonicVolumeState(restore);
+  }, [setSonicVolumeState]);
 
   useEffect(() => {
     let interval = null;
@@ -157,7 +178,7 @@ const GlobalSteepingTimer = ({ m, playStrikingBowl, playConsideringHarmonic, pla
             setActiveTimer(null);
             if (playStrikingBowl) playStrikingBowl(60); // Deep bowl finish
             if (activeTimer === 15 && setSymphonyTuning) setSymphonyTuning(false);
-            if (activeTimer === 15 && setSonicVolumeState) setSonicVolumeState(0.5);
+            if (activeTimer === 15) leaveSymphonyVolume();
             return 0;
           }
           if (playSandSonnet) playSandSonnet(); // The echotastic sand flowing sonnet
@@ -172,7 +193,7 @@ const GlobalSteepingTimer = ({ m, playStrikingBowl, playConsideringHarmonic, pla
       window.dispatchEvent(new CustomEvent('global-timer-state', { detail: { activeTimer, timeLeft } }));
     }
     return () => clearInterval(interval);
-  }, [activeTimer, timeLeft, playStrikingBowl, playConsideringHarmonic, playSandSonnet, setSonicVolumeState, setSymphonyTuning]);
+  }, [activeTimer, timeLeft, playStrikingBowl, playConsideringHarmonic, playSandSonnet, leaveSymphonyVolume, setSymphonyTuning]);
 
   useEffect(() => {
     document.documentElement.style.setProperty(
@@ -187,7 +208,7 @@ const GlobalSteepingTimer = ({ m, playStrikingBowl, playConsideringHarmonic, pla
       setTimeLeft(0);
       window.dispatchEvent(new CustomEvent('global-timer-state', { detail: { activeTimer: null, timeLeft: 0 } }));
       // Revert volume and tuning if leaving Time Symphony
-      if (minutes === 15 && setSonicVolumeState) setSonicVolumeState(0.5);
+      if (minutes === 15) leaveSymphonyVolume();
       if (minutes === 15 && setSymphonyTuning) setSymphonyTuning(false);
     } else {
       if (playStrikingBowl) playStrikingBowl(72);
@@ -196,13 +217,14 @@ const GlobalSteepingTimer = ({ m, playStrikingBowl, playConsideringHarmonic, pla
       window.dispatchEvent(new CustomEvent('global-timer-state', { detail: { activeTimer: minutes, timeLeft: minutes * 60 } }));
       // Time Symphony overdrive & tuning (Only applies aggressively in 15M mode if requested)
       if (minutes === 15 && instrumentMode) {
-        if (setSonicVolumeState) setSonicVolumeState(3.3);
+        enterSymphonyVolume();
         if (setSymphonyTuning) setSymphonyTuning(true);
       } else {
+        leaveSymphonyVolume(); // switching from the Symphony straight to another timer
         if (setSymphonyTuning) setSymphonyTuning(false);
       }
     }
-  }, [activeTimer, instrumentMode, playStrikingBowl, setSonicVolumeState, setSymphonyTuning]);
+  }, [activeTimer, instrumentMode, playStrikingBowl, enterSymphonyVolume, leaveSymphonyVolume, setSymphonyTuning]);
 
   useEffect(() => {
     const handleCommand = (e) => toggleTimer(e.detail);

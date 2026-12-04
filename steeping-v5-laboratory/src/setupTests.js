@@ -2,15 +2,31 @@ import '@testing-library/jest-dom';
 import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 
-// Mock AudioContext for the Sonnet Engine
+// Mock AudioContext for the Sonnet Engine (covers the full mastering graph)
+const mockParam = () => ({
+  value: 0,
+  setTargetAtTime: vi.fn(), setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(),
+  exponentialRampToValueAtTime: vi.fn(), cancelScheduledValues: vi.fn(),
+});
+const mockNode = (params = []) => {
+  const node = { connect: vi.fn(), disconnect: vi.fn(), start: vi.fn(), stop: vi.fn() };
+  params.forEach((p) => { node[p] = mockParam(); });
+  return node;
+};
 window.AudioContext = class {
-  createGain() { return { gain: { value: 0, setTargetAtTime: vi.fn(), setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() }, connect: vi.fn() }; }
-  createOscillator() { return { start: vi.fn(), stop: vi.fn(), connect: vi.fn(), frequency: { value: 0, setTargetAtTime: vi.fn(), setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() } }; }
-  createBiquadFilter() { return { connect: vi.fn(), frequency: { value: 0, setTargetAtTime: vi.fn(), setValueAtTime: vi.fn() }, Q: { value: 0 } }; }
-  createStereoPanner() { return { connect: vi.fn(), pan: { value: 0, setTargetAtTime: vi.fn() } }; }
-  createDelay() { return { connect: vi.fn(), delayTime: { value: 0 } }; }
-  createConvolver() { return { connect: vi.fn() }; }
-  createBuffer() { return { getChannelData: () => new Float32Array(100) }; }
+  constructor() { this.state = 'running'; this.currentTime = 0; this.sampleRate = 48000; this.destination = mockNode(); }
+  resume() { return Promise.resolve(); }
+  close() { this.state = 'closed'; return Promise.resolve(); }
+  createGain() { return mockNode(['gain']); }
+  createOscillator() { return mockNode(['frequency', 'detune']); }
+  createBiquadFilter() { return mockNode(['frequency', 'Q', 'gain']); }
+  createStereoPanner() { return mockNode(['pan']); }
+  createDelay() { return mockNode(['delayTime']); }
+  createConvolver() { return mockNode(); }
+  createWaveShaper() { return mockNode(); }
+  createBufferSource() { return mockNode(['playbackRate']); }
+  createDynamicsCompressor() { return mockNode(['threshold', 'knee', 'ratio', 'attack', 'release']); }
+  createBuffer(channels, length) { const data = Array.from({ length: channels }, () => new Float32Array(length)); return { getChannelData: (c) => data[c] }; }
 };
 window.webkitAudioContext = window.AudioContext;
 

@@ -1892,57 +1892,96 @@ const Sonnet = (() => {
   const SIG = {
     essence: { waveform: 'sine', decay: 3.5, filterMult: 3.0, pitchShift: 1.0, panWidth: 0.3 },
     mosaic: { waveform: 'sine', decay: 2.0, filterMult: 4.0, pitchShift: 1.0, panWidth: 0.6 },
-    summits: { waveform: 'sine', decay: 2.5, filterMult: 5.0, pitchShift: 1.25, panWidth: 0.4 },
+    summits: { waveform: 'sine', decay: 2.5, filterMult: 5.0, pitchShift: 1.2599, panWidth: 0.4 },   // equal-tempered third: stays on the scale's grid
     mirror: { waveform: 'sine', decay: 5.0, filterMult: 2.0, pitchShift: 1.0, panWidth: 0.2 },
-    labyrinth: { waveform: 'triangle', decay: 4.0, filterMult: 2.5, pitchShift: 0.75, panWidth: 0.5 },
+    labyrinth: { waveform: 'triangle', decay: 4.0, filterMult: 2.5, pitchShift: 0.7492, panWidth: 0.5 }, // equal-tempered fourth down
     conclave: { waveform: 'sine', decay: 4.0, filterMult: 3.5, pitchShift: 1.0, panWidth: 0.35 },
     crown: { waveform: 'sine', decay: 6.0, filterMult: 6.0, pitchShift: 2.0, panWidth: 0.15 },
     forward: { waveform: 'sine', decay: 4.5, filterMult: 4.0, pitchShift: 1.0, panWidth: 0.45 },
   };
   let ctx = null, master, rev, revG, del, ocean, wind, windPan, an, data, drone, droneG, fifth, sig = SIG.essence;
   let bedLvl = 0, muted = false, last = 0, my = .5, dep = 0, root = 0;
+  let voices = []; // end times of ringing voices, for density-aware levels
+  const ROOM_TRIM = 0.58; // the darkened room carries ~5 dB more body in the bowls' register; this keeps the old dry/wet balance
+  // Looping noise with no seam: generated long, the overhang equal-power crossfaded into the head, DC removed.
   function noiseBuf(sec, kind) {
-    const n = ctx.sampleRate * sec, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
-    if (kind === 'brown') { let o = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; d[i] = (o + 0.02 * w) / 1.02; o = d[i]; d[i] *= 3.5; } }
-    else { let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759; b2 = .969 * b2 + w * .153852; b3 = .8665 * b3 + w * .3104856; b4 = .55 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .016898; d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362) * .11; b6 = w * .115926; } }
+    const n = Math.floor(ctx.sampleRate * sec), f = Math.floor(ctx.sampleRate * 0.35), raw = new Float32Array(n + f);
+    if (kind === 'brown') { let o = 0; for (let i = 0; i < raw.length; i++) { const w = Math.random() * 2 - 1; o = (o + 0.02 * w) / 1.02; raw[i] = o * 3.5; } }
+    else { let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0; for (let i = 0; i < raw.length; i++) { const w = Math.random() * 2 - 1; b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759; b2 = .969 * b2 + w * .153852; b3 = .8665 * b3 + w * .3104856; b4 = .55 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .016898; raw[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362) * .11; b6 = w * .115926; } }
+    let mean = 0; for (const v of raw) mean += v; mean /= raw.length;
+    const b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = raw[i] - mean;
+    for (let i = 0; i < f; i++) { const p = (i / f) * Math.PI / 2; d[i] = (raw[i] - mean) * Math.sin(p) + (raw[n + i] - mean) * Math.cos(p); }
     return b;
   }
+  // The make-up gain a DynamicsCompressorNode adds on its own (Blink/WebKit kernel). Dividing it back out
+  // makes the limiter hold peaks down without lifting everything else up.
+  function makeupGain(th, knee, ratio) {
+    const lin = db => Math.pow(10, db / 20), db = x => 20 * Math.log10(Math.max(x, 1e-12)), lt = lin(th);
+    const kc = (x, k) => x < lt ? x : lt + (1 - Math.exp(-k * (x - lt))) / k;
+    const sl = (x, k) => x < lt ? 1 : (db(kc(x * 1.001, k)) - db(kc(x, k))) / (db(x * 1.001) - db(x));
+    const kdb = th + knee, kx = lin(kdb); let lo = 0.1, hi = 10000, k = 5;
+    for (let i = 0; i < 15; i++) { if (sl(kx, k) < 1 / ratio) hi = k; else lo = k; k = Math.sqrt(lo * hi); }
+    const full = 1 < kx ? kc(1, k) : lin(db(kc(kx, k)) + (0 - kdb) / ratio);
+    return Math.pow(1 / full, 0.6);
+  }
+  function swell(rate, depth) { // a relative breath: it scales whatever passes, so silence stays silent
+    const g = ctx.createGain(), o = ctx.createOscillator(), a = ctx.createGain();
+    o.frequency.value = rate; a.gain.value = depth; o.connect(a); a.connect(g.gain); o.start(); return g;
+  }
   function init() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    if (ctx) { if (ctx.state !== 'running') { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC || STILL || CONSOLE) return;
-    ctx = new AC();
+    try { ctx = new AC({ latencyHint: 'balanced' }); } catch (e) { ctx = new AC(); }
     master = ctx.createGain(); master.gain.value = muted ? 0 : 0.5;
     an = ctx.createAnalyser(); an.fftSize = 256; data = new Uint8Array(an.frequencyBinCount);
-    const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -14; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.25;
-    master.connect(lim); lim.connect(an); an.connect(ctx.destination);
-    const len = ctx.sampleRate * 4.5, imp = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const ch = imp.getChannelData(c); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 1.5)); }
-    rev = ctx.createConvolver(); rev.buffer = imp; revG = ctx.createGain(); revG.gain.value = 0.4; rev.connect(revG); revG.connect(master);
-    del = ctx.createDelay(5); del.delayTime.value = 0.55;
+    // mastering: rumble cleanup -> limiter (make-up cancelled) -> soft ceiling at -0.3 dBFS
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 26; hp.Q.value = 0.6;
+    const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 1; lim.ratio.value = 20; lim.attack.value = 0.0015; lim.release.value = 0.18;
+    const trim = ctx.createGain(); trim.gain.value = 1 / makeupGain(-4, 1, 20);
+    const pre = ctx.createGain(); pre.gain.value = 0.5;
+    const ceil = ctx.createWaveShaper(), cv = new Float32Array(4096);
+    for (let i = 0; i < cv.length; i++) { const x = ((i / (cv.length - 1)) * 2 - 1) * 2, a = Math.abs(x); cv[i] = Math.sign(x) * (a <= 0.79 ? a : 0.79 + 0.176 * Math.tanh((a - 0.79) / 0.176)); }
+    ceil.curve = cv; ceil.oversample = '4x';
+    master.connect(hp); hp.connect(lim); lim.connect(trim); trim.connect(pre); pre.connect(ceil); ceil.connect(an); an.connect(ctx.destination);
+    // the room: darkens as it decays, fades fully out, kept clear of low end
+    const sr = ctx.sampleRate, len = Math.floor(sr * 5.5), pd = Math.floor(sr * 0.012), on = Math.floor(sr * 0.006), ef = Math.floor(sr * 0.6), imp = ctx.createBuffer(2, len, sr);
+    for (let c = 0; c < 2; c++) { const ch = imp.getChannelData(c); let lp = 0;
+      for (let i = pd; i < len; i++) { const t = (i - pd) / sr, dmp = Math.min(0.92, 0.18 + t * 0.22); lp += (1 - dmp) * ((Math.random() * 2 - 1) - lp);
+        let env = Math.exp(-t / 0.95); if (i - pd < on) env *= (i - pd) / on; if (i > len - ef) env *= 0.5 - 0.5 * Math.cos(Math.PI * (len - i) / ef);
+        ch[i] = lp * env * Math.sqrt((1 + dmp) / (1 - dmp)); } }
+    const revIn = ctx.createGain(), rhp = ctx.createBiquadFilter(); rhp.type = 'highpass'; rhp.frequency.value = 150; rhp.Q.value = 0.5;
+    rev = ctx.createConvolver(); rev.buffer = imp; revG = ctx.createGain(); revG.gain.value = 0.4 * ROOM_TRIM;
+    revIn.connect(rhp); rhp.connect(rev); rev.connect(revG); revG.connect(master); rev = revIn;
+    // tape echo: 550ms, a few cents of wow (was ±40), soft-saturating feedback that cannot run away
+    del = ctx.createGain(); const dhp = ctx.createBiquadFilter(); dhp.type = 'highpass'; dhp.frequency.value = 160;
+    const dl = ctx.createDelay(5); dl.delayTime.value = 0.55;
     const df = ctx.createBiquadFilter(); df.type = 'lowpass'; df.frequency.value = 900;
-    const fb = ctx.createGain(); fb.gain.value = 0.65;
-    const wl = ctx.createOscillator(); wl.frequency.value = 0.5; const wg = ctx.createGain(); wg.gain.value = 0.008; wl.connect(wg); wg.connect(del.delayTime); wl.start();
-    del.connect(df); df.connect(fb); fb.connect(del);
-    const dout = ctx.createGain(); dout.gain.value = 0.35; del.connect(dout); dout.connect(master); dout.connect(rev);
+    const dh = ctx.createBiquadFilter(); dh.type = 'highpass'; dh.frequency.value = 140;
+    const tape = ctx.createWaveShaper(), tc = new Float32Array(2048); for (let i = 0; i < tc.length; i++) tc[i] = Math.tanh((i / (tc.length - 1)) * 2 - 1); tape.curve = tc; tape.oversample = '2x';
+    const fb = ctx.createGain(); fb.gain.value = 0.55;
+    const wl = ctx.createOscillator(); wl.frequency.value = 0.23; const wg = ctx.createGain(); wg.gain.value = 0.0011; wl.connect(wg); wg.connect(dl.delayTime); wl.start();
+    del.connect(dhp); dhp.connect(dl); dl.connect(df); df.connect(dh); dh.connect(tape); tape.connect(fb); fb.connect(dl);
+    const dout = ctx.createGain(); dout.gain.value = 0.35; dl.connect(dout); dout.connect(master); dout.connect(rev);
+    // the beds: each breath rides on its level, so a level of zero is true silence
     const os = ctx.createBufferSource(); os.buffer = noiseBuf(4, 'brown'); os.loop = true;
     const of = ctx.createBiquadFilter(); of.type = 'bandpass'; of.frequency.value = 320; of.Q.value = 0.7;
-    ocean = ctx.createGain(); ocean.gain.value = 0;
-    const wv = ctx.createOscillator(); wv.frequency.value = 0.1; const wvg = ctx.createGain(); wvg.gain.value = 0.006; wv.connect(wvg); wvg.connect(ocean.gain); wv.start();
-    os.connect(of); of.connect(ocean); ocean.connect(master); ocean.connect(rev); os.start();
+    const osw = swell(0.1, 0.16); ocean = ctx.createGain(); ocean.gain.value = 0;
+    os.connect(of); of.connect(osw); osw.connect(ocean); ocean.connect(master); ocean.connect(rev); os.start();
     const ws = ctx.createBufferSource(); ws.buffer = noiseBuf(3, 'pink'); ws.loop = true;
     const wf = ctx.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 1200; wf.Q.value = 1;
-    windPan = ctx.createStereoPanner(); wind = ctx.createGain(); wind.gain.value = 0;
-    const gl = ctx.createOscillator(); gl.frequency.value = 0.06; const glg = ctx.createGain(); glg.gain.value = 0.008; gl.connect(glg); glg.connect(wind.gain); gl.start();
-    ws.connect(wf); wf.connect(windPan); windPan.connect(wind); wind.connect(master); ws.start();
+    const wsw = swell(0.06, 0.26); windPan = ctx.createStereoPanner(); wind = ctx.createGain(); wind.gain.value = 0;
+    ws.connect(wf); wf.connect(wsw); wsw.connect(windPan); windPan.connect(wind); wind.connect(master); ws.start();
     // the root that arrives as the cup deepens :: a low drone and its fifth, breathing at 0.2 Hz
     drone = ctx.createOscillator(); drone.type = 'sine'; fifth = ctx.createOscillator(); fifth.type = 'sine';
-    const dl = ctx.createBiquadFilter(); dl.type = 'lowpass'; dl.frequency.value = 520;
-    droneG = ctx.createGain(); droneG.gain.value = 0;
-    const br = ctx.createOscillator(); br.frequency.value = 0.2; const brg = ctx.createGain(); brg.gain.value = 0.004; br.connect(brg); brg.connect(droneG.gain); br.start();
-    drone.connect(dl); fifth.connect(dl); dl.connect(droneG); droneG.connect(master); droneG.connect(rev);
+    const dlp = ctx.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = 520;
+    const dsw = swell(0.2, 0.13); droneG = ctx.createGain(); droneG.gain.value = 0;
+    drone.connect(dlp); fifth.connect(dlp); dlp.connect(dsw); dsw.connect(droneG); droneG.connect(master); droneG.connect(rev);
     drone.start(); fifth.start();
     tune(); applyBed();
     meter();
+    // re-wake after a phone lock or a backgrounded tab
+    ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { if (ctx && ctx.state !== 'running') { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } }, { passive: true }));
     const s = document.getElementById('snd'); s.classList.remove('asleep'); s.dataset.label = 'Sound';
     s.setAttribute('aria-label', 'Sonnet Engine sound');
   }
@@ -1954,15 +1993,20 @@ const Sonnet = (() => {
     if (!ctx) return; const t = ctx.currentTime;
     ocean.gain.setTargetAtTime(bedLvl * (0.018 + my * 0.012) * (1 + dep * 0.4), t, 2.5);
     wind.gain.setTargetAtTime(bedLvl * (0.025 + (1 - my) * 0.03), t, 1.8);
-    droneG.gain.setTargetAtTime(Math.max(0, dep - 0.12) * 0.03 * (0.4 + bedLvl), t, 3);
-    revG.gain.setTargetAtTime(0.36 + dep * 0.3, t, 2);
+    droneG.gain.setTargetAtTime(Math.max(0, dep - 0.12) * 0.03 * (0.4 + bedLvl), t, 3); // silent at depth zero (the breath no longer leaks)
+    revG.gain.setTargetAtTime((0.36 + dep * 0.3) * ROOM_TRIM, t, 2);
   }
   function voice(freq, type, decay, filt, pan, peak, at) {
+    at = Math.max(at, ctx.currentTime + 0.008); // every attack begins at true zero
+    const now = ctx.currentTime; voices = voices.filter(e => e > now);
+    peak /= Math.sqrt(1 + voices.length * 0.03); // density reads as richness, not loudness
+    const end = at + decay + 0.3; voices.push(end);
     const o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner(), f = ctx.createBiquadFilter();
-    o.type = type; o.frequency.value = freq; f.type = 'lowpass'; f.frequency.value = freq * filt; p.pan.value = pan;
-    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, at + decay);
+    o.type = type; o.frequency.value = freq; f.type = 'lowpass'; f.frequency.value = Math.min(freq * filt, 16000); p.pan.value = pan;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+    g.gain.linearRampToValueAtTime(0, end - 0.02); // settle to true zero before the stop
     o.connect(f); f.connect(p); p.connect(g); g.connect(master); g.connect(rev); g.connect(del);
-    o.start(at); o.stop(at + decay + 0.5);
+    o.start(at); o.stop(end);
   }
   function bowl(code) {
     if (!ctx || muted) return; const now = ctx.currentTime; if (now - last < 0.05) return; last = now;
