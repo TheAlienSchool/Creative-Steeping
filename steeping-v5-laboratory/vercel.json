@@ -3,6 +3,7 @@
     { "source": "/opensteeps", "destination": "/opensteeps/index.html" },
     { "source": "/opensteeps/:channel", "destination": "/opensteeps/index.html" },
     { "source": "/afterlight", "destination": "/afterlight.html" },
+    { "source": "/steep", "destination": "/steep/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
