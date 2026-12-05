@@ -14,6 +14,14 @@
  *      and logs each day they steep, ready for rewards when they join the platform.
  *   3. Every ten minutes, new registrations get a code and, once you switch it on,
  *      their room link. Nothing to change in your registration code.
+ *   4. One hour before each steep (11:30 am ET), each steeper who chose that day
+ *      receives a short reminder with the Meet link and their room link.
+ *   5. An "Attendance" tab fills itself from the room: who steeped which day,
+ *      for how long, and how deep their cup went.
+ *
+ * Updating from the first version: paste this whole file over the old one and save.
+ * The ten-minute sync already installed picks up the new work on its next run.
+ * Run sendReminderPreview() to see today's reminder in your own inbox.
  *
  * One-time setup (about three minutes)
  *   A. Project Settings (gear icon) → Script Properties → Add property:
@@ -35,6 +43,10 @@ const ROOM = {
   SUPABASE_URL: 'https://xrryuzvfwuedzxdoknwi.supabase.co',
   ROOM_URL: 'https://creativesteeping.com/steep',
   FROM_NAME: 'KzA :: Creative Steeping',
+  MEET_URL: 'https://meet.google.com/jjo-rcbt-mpy',
+  REMIND_FROM: '11:25', REMIND_UNTIL: '12:25',          // Eastern time window for the one-hour reminder
+  COL_REMIND: 'Reminders sent',
+  ATTENDANCE: 'Attendance',
   COL_CODE: 'Steeper code',
   COL_SENT: 'Room link sent',
   DAYS: [
@@ -71,7 +83,10 @@ function syncSteepingRoom() {
   if (!lock.tryLock(20000)) return;
   try {
     assignCodes_();
-    if (PropertiesService.getScriptProperties().getProperty('ROOM_AUTO_SEND') === 'on') sendPending_(false);
+    const P = PropertiesService.getScriptProperties();
+    if (P.getProperty('ROOM_AUTO_SEND') === 'on') sendPending_(false);
+    if (P.getProperty('ROOM_REMINDERS') !== 'off') { try { sendHourReminders_(false); } catch (e) { console.warn('Reminders held :: ' + e.message); } }
+    try { refreshAttendance(); } catch (e) { console.warn('Attendance held :: ' + e.message); }
   } finally { lock.releaseLock(); }
 }
 
@@ -151,6 +166,106 @@ function registerSteeper_(code, email) {
   return JSON.parse(res.getContentText());
 }
 
+
+/* ------------------------------------------------------------------ the one-hour reminder */
+
+function todaysDay_() {
+  const today = Utilities.formatDate(new Date(), 'America/New_York', 'yyyy-MM-dd');
+  return ROOM.DAYS.find(d => d[1] === today) || null;
+}
+
+function sendHourReminders_(force) {
+  const day = todaysDay_(); if (!day) return 0;
+  const now = Utilities.formatDate(new Date(), 'America/New_York', 'HH:mm');
+  if (!force && (now < ROOM.REMIND_FROM || now >= ROOM.REMIND_UNTIL)) return 0;
+  const sh = sheet_(), col = ensureColumn_(sh, ROOM.COL_REMIND);
+  const rows = readRows_(), done = new Set();
+  let n = 0;
+  rows.forEach(r => {
+    if (!r.code || !r.days.includes(day[0])) return;
+    const had = r.remind;
+    if (had.split(',').map(x => x.trim()).includes(day[2]) || done.has(r.code)) return;
+    if (MailApp.getRemainingDailyQuota() < 2) return;
+    try {
+      const m = buildReminder_(r, day);
+      MailApp.sendEmail({ to: r.email, subject: m.subject, htmlBody: m.html, body: m.text, name: ROOM.FROM_NAME });
+      sh.getRange(r.row, col).setValue(had ? had + ', ' + day[2] : day[2]);
+      done.add(r.code); n++;
+    } catch (e) { console.warn(`Reminder held :: ${r.name} :: ${e.message}`); }
+  });
+  if (n) console.log(`${n} reminders sent for Day ${day[2]}.`);
+  return n;
+}
+
+function sendReminderPreview() {
+  const day = todaysDay_() || ROOM.DAYS[2];
+  const r = readRows_().find(x => x.code);
+  if (!r) throw new Error('Run setupSteepingRoom() first, so codes exist.');
+  const m = buildReminder_(r, day), me = Session.getEffectiveUser().getEmail();
+  MailApp.sendEmail({ to: me, subject: '[Preview] ' + m.subject, htmlBody: m.html, body: m.text, name: ROOM.FROM_NAME });
+  console.log(`Reminder preview for Day ${day[2]} sent to ${me}.`);
+}
+
+function pauseReminders() { PropertiesService.getScriptProperties().setProperty('ROOM_REMINDERS', 'off'); console.log('Reminders paused.'); }
+function resumeReminders() { PropertiesService.getScriptProperties().setProperty('ROOM_REMINDERS', 'on'); console.log('Reminders on.'); }
+
+function buildReminder_(r, day) {
+  const link = `${ROOM.ROOM_URL}?s=${encodeURIComponent(r.code)}`;
+  const first = String(r.name || '').trim().split(/\s+/)[0] || 'Steeper';
+  const subject = `In one hour :: Day ${day[2]} :: ${day[3]}`;
+  const text = [
+    `Hi ${first},`, '',
+    `Day ${day[2]} :: ${day[3]} begins at 12:30 pm ET, one hour from now.`, '',
+    `Google Meet :: ${ROOM.MEET_URL}`,
+    `Your Steeping Room :: ${link}`, '',
+    'A cup of tea and a journal make good company for this one.', '',
+    'Happy Steeping.', 'KzA',
+  ].join('\n');
+  const btn = (href, label, fill) => `<a href="${href}" style="display:inline-block;margin:0 10px 12px 0;${fill ? 'background:#B35A3C;color:#F7F6F2;' : 'border:1px solid #B35A3C;color:#8E4229;'}text-decoration:none;font:600 16px Arial,sans-serif;padding:14px 24px;border-radius:999px">${label}</a>`;
+  const html = `
+<div style="background:#ECEBE6;padding:32px 16px;font-family:'Atkinson Hyperlegible',Verdana,Arial,sans-serif;color:#0B0B0B">
+ <div style="max-width:560px;margin:0 auto;background:#F7F6F2;border:1px solid #C9C7C0;border-radius:14px;padding:36px 32px">
+  <p style="margin:0 0 22px;font:600 12px/1.4 Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#B35A3C">In one hour :: Day ${day[2]}</p>
+  <p style="margin:0 0 16px;font-size:20px;line-height:1.5">Hi ${first.replace(/</g, '&lt;')},</p>
+  <p style="margin:0 0 26px;font-size:22px;line-height:1.45"><b>${day[3]}</b> begins at 12:30 pm ET.</p>
+  <p style="margin:0 0 14px">${btn(ROOM.MEET_URL, 'Join on Google Meet', true)}${btn(link, 'Enter The Steeping Room', false)}</p>
+  <p style="margin:8px 0 0;font-size:18px;line-height:1.55;color:#3A3A3C">A cup of tea and a journal make good company for this one.</p>
+  <p style="margin:26px 0 0;font-size:18px;line-height:1.5">Happy Steeping.<br>KzA</p>
+ </div>
+</div>`;
+  return { subject, text, html };
+}
+
+/* ------------------------------------------------------------------ the attendance tab */
+
+function refreshAttendance() {
+  const key = serviceKey_(), headers = { apikey: key };
+  if (/^eyJ/.test(key)) headers.Authorization = 'Bearer ' + key;
+  const res = UrlFetchApp.fetch(ROOM.SUPABASE_URL + '/rest/v1/steep_presence?select=code,day,minutes,peak_infusion,last_seen', { headers, muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) throw new Error(`Supabase ${res.getResponseCode()}`);
+  const pres = JSON.parse(res.getContentText());
+  const byCode = {};
+  pres.forEach(p => { (byCode[p.code] = byCode[p.code] || {})[p.day] = p; });
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+  const seen = new Set(), out = [];
+  readRows_().forEach(r => {
+    if (!r.code || seen.has(r.code)) return; seen.add(r.code);
+    const days = byCode[r.code] || {};
+    const cells = ROOM.DAYS.map(d => { const p = days[d[2]]; return p ? `${Math.max(1, p.minutes)} min :: ${ROMAN[Math.max(0, Math.min(6, p.peak_infusion - 1))]}` : (r.days.includes(d[0]) ? 'chosen' : ''); });
+    const last = Object.values(days).map(p => p.last_seen).sort().pop();
+    out.push([r.name, Object.keys(days).length, ...cells, last ? new Date(last) : '']);
+  });
+  out.sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])));
+  const ss = SpreadsheetApp.getActive();
+  const sh = ss.getSheetByName(ROOM.ATTENDANCE) || ss.insertSheet(ROOM.ATTENDANCE);
+  const head = ['Steeper', 'Days steeped', ...ROOM.DAYS.map(d => `Day ${d[2]} :: ${d[0]}`), 'Last seen in the room'];
+  sh.clearContents();
+  sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+  if (out.length) sh.getRange(2, 1, out.length, head.length).setValues(out);
+  sh.getRange(out.length + 3, 1).setValue(`Updated ${Utilities.formatDate(new Date(), 'America/New_York', 'EEE MMM d, h:mm a')} ET :: "chosen" marks a registered day without a room visit :: minutes and the deepest infusion come from the room`);
+  sh.setFrozenRows(1);
+}
+
 /* ------------------------------------------------------------------ the email */
 
 function buildEmail_(r) {
@@ -224,7 +339,7 @@ function ensureColumn_(sh, name) {
 function readRows_() {
   const sh = sheet_(), values = sh.getDataRange().getValues(), H = values[0].map(h => String(h).trim());
   const at = name => H.indexOf(name);
-  const iName = at('Name'), iEmail = at('Email'), iCode = at(ROOM.COL_CODE), iSent = at(ROOM.COL_SENT);
+  const iName = at('Name'), iEmail = at('Email'), iCode = at(ROOM.COL_CODE), iSent = at(ROOM.COL_SENT), iRem = at(ROOM.COL_REMIND);
   const truthy = v => v === true || (v !== false && String(v).trim() !== '' && !/^(false|no|0)$/i.test(String(v).trim()));
   return values.slice(1).map((v, k) => ({
     row: k + 2,
@@ -232,6 +347,7 @@ function readRows_() {
     email: iEmail >= 0 ? String(v[iEmail]).trim() : '',
     code: iCode >= 0 ? String(v[iCode]).trim() : '',
     sent: iSent >= 0 ? v[iSent] : '',
+    remind: iRem >= 0 ? String(v[iRem] || '') : '',
     days: ROOM.DAYS.map(d => d[0]).filter(label => at(label) >= 0 && truthy(v[at(label)])),
   })).filter(r => r.email);
 }
