@@ -262,12 +262,20 @@ nav.top-nav {
   max-width: 1100px;
   margin: 5vh auto 15vh auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: var(--space-xl);
   justify-items: center;
   align-items: start;
   overflow: visible;
+  /* Parallax drift stays inside the page padding, so a tile never leaves the screen. */
+  --drift: min(24px, 2vw);
 }
+
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .vessel-matrix { --drift: 0px; }
+}
+
+.hex-vessel-cell { width: 100%; }
 
 @keyframes floatUp {
   0% {
@@ -415,8 +423,12 @@ nav.top-nav {
   /* The core physics mechanic: a perfect hexagon */
   clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
   background-color: var(--card);
-  width: 280px;
-  height: 320px;
+  /* The tile fits its column and keeps the hexagon's 7:8 shape (the lattice SVG is 280 x 320). */
+  width: 100%;
+  max-width: 300px;
+  min-width: min(220px, 100%);
+  aspect-ratio: 7 / 8;
+  margin: 0 auto;
   position: relative;
   overflow: hidden;
   display: flex;
@@ -570,9 +582,7 @@ nav.top-nav {
   }
 
   .hex-vessel {
-    width: clamp(240px, 80vw, 300px) !important;
-    height: clamp(274px, 91.4vw, 342px) !important;
-    /* maintain aspect ratio exactly for hex SVG */
+    max-width: clamp(240px, 80vw, 300px);
   }
 
   .vessel-detail-view {
@@ -919,6 +929,94 @@ nav.top-nav {
 /* Landscape / iPad Tweaks */
 @media (max-width: 1024px) and (min-width: 769px) {
   .vessel-matrix {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+/* THE TURN (6.7): while the name holds alone, everything after it waits, then arrives on the exhale. */
+.sage-encounter > * { transition: opacity 1.2s ease, visibility 0s; }
+.sage-encounter.turn-held > :not(h2) { opacity: 0; visibility: hidden; }
+.sage-encounter.turn-held > h2 { transition: opacity 1.6s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .sage-encounter > * { transition: none; }
+}
+
+/* ── THE TIDE LINE (6.2) ─────────────────────────────────────
+   Phones: the timer and sound controls gather into one sheet behind the ∴ button.
+   Wider screens: the wrapper is invisible to layout and nothing changes. */
+.tide-sheet { display: contents; }
+.tide-sheet-header, .tide-line { display: none; }
+
+@media (max-width: 768px) {
+  .tide-line {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 101;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 22px;
+    border: 1px solid var(--acc);
+    background: rgba(0, 0, 0, 0.88);
+    color: var(--t1);
+    font-family: var(--fMono);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .tide-line-glyph { color: var(--acc); font-size: 1.1rem; letter-spacing: 0; }
+  /* While the visitor scrolls, the button steps aside; it stays in the tab order and returns on focus. */
+  .tide-line--receded { opacity: 0.12; transform: translateY(8px); }
+  .tide-line--receded:focus-visible { opacity: 1; transform: none; }
+
+  html[data-tide="closed"] .tide-sheet { display: none; }
+  html[data-tide="open"] .tide-sheet {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 100;
+    max-height: 85dvh;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.98);
+    border-top: 1px solid var(--acc);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html[data-tide="open"] .tide-sheet > .global-timer-controls,
+  html[data-tide="open"] .tide-sheet > .sonic-controls {
+    position: static !important;
+    width: 100% !important;
+    border-top: none !important;
+    padding-bottom: var(--space-md) !important;
+  }
+  .tide-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 20px 0;
+    font-family: var(--fMono);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--t2);
+  }
+  .tide-sheet-close {
+    background: none; border: none; color: var(--t1);
+    font: inherit; letter-spacing: inherit;
+    min-width: 44px; min-height: 44px; cursor: pointer;
+  }
+  .tide-sheet-hint { opacity: 0.6; }
+
+  /* With the bars gathered away, the page needs only room for the button. */
+  .portal-screen { padding-bottom: 96px !important; }
+}
+
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .tide-line { transition: opacity 0.15s linear; }
+  .tide-line--receded { opacity: 1; transform: none; }
 }

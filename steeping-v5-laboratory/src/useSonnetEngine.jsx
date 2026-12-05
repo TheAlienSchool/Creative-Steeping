@@ -1237,7 +1237,11 @@ export function useSonnetEngine(modeString, eqParams = { friction: 0, avian: 0, 
             v.play(osc, start);
         };
 
-        if (phase === 'opening') {
+        if (phase === 'breath') {
+            // One low swell, about four seconds: rises for two, settles for two. Held quietly
+            // under the keystrokes; it marks the pause between the visitor's name and the question.
+            note(scale[0], t, 0.03, 2.0, 4.0, t + 4.3, { delay: 0 });
+        } else if (phase === 'opening') {
             // Two-note ascending gesture :: "a door has opened"
             [0, 2].forEach((s, i) => {
                 const start = t + i * 0.45;

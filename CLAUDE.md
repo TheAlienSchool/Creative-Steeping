@@ -75,6 +75,10 @@ The Sage (`src/useSageWayfinding.jsx`) is the local behavioral intelligence. It 
 
 ## Editorial Standard
 
+**Wayfinding language** (`docs/WAYFINDING-LANGUAGE.md`) governs every visitor-facing line, email, Steeping Note, and every name and comment in the code: interpretable, traceable, teachable. Plain words first, then the practice name. The poetry lives in the coursework; the wayfinding around it speaks plainly.
+
+**QWP agents** (`.claude/agents/qwp-*.md`) are read-only lenses for council and review; the main session builds. See `docs/THE-STEEPING-ARC-BUILD-PLAN.md` §11.
+
 All practitioner-facing language follows the VesselVerse Session Primer:
 - **Three Registers**: Somatic (body-first), Observational (witnessing), Invitational (opening doors)
 - **Anti-patterns to avoid**: Internal Architecture Exposure, Premature Naming, Beautiful Fog

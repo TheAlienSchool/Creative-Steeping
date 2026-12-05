@@ -42,6 +42,8 @@ import { VesselL2Detail } from './VesselL2Detail';
 import { AboutPage } from './AboutPage';
 import { EngagePage } from './EngagePage';
 import { CreativeContext } from './CreativeContext';
+import { TideLine, TideSheetHeader } from './TideLine';
+import { useIsPhone } from './useIsPhone';
 
 import './App.css';
 
@@ -262,7 +264,7 @@ const GlobalSteepingTimer = ({ m, playStrikingBowl, playConsideringHarmonic, pla
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', justifyContent: 'space-between' }}>
         <div style={{ fontFamily: 'var(--fMono)', fontSize: '0.65rem', letterSpacing: '0.25em', color: m.accent, textTransform: 'uppercase', opacity: 0.7 }}>
-          <b>[ ACTIVE PAUSE ]</b>
+          <b>ACTIVE PAUSE</b>
         </div>
 
         {/* Supersonic Sand Clock SVG */}
@@ -330,11 +332,19 @@ const GlobalSteepingTimer = ({ m, playStrikingBowl, playConsideringHarmonic, pla
 const LenticularBrandmark = ({ onClick, user }) => {
   const [phase, setPhase] = useState(0);
 
+  // On phones, and for visitors who ask for less motion, the name holds still: the visitor
+  // always sees where they are. Wider screens cycle through the lockup's four renditions.
   useEffect(() => {
-    const interval = setInterval(() => {
-      setPhase(p => (p + 1) % 4);
-    }, 5500); // 5.5 seconds per phase
-    return () => clearInterval(interval);
+    const still = window.matchMedia('(max-width: 768px), (prefers-reduced-motion: reduce)');
+    let interval;
+    const sync = () => {
+      clearInterval(interval);
+      if (still.matches) { setPhase(0); return; }
+      interval = setInterval(() => setPhase(p => (p + 1) % 4), 5500); // 5.5 seconds per phase
+    };
+    sync();
+    still.addEventListener('change', sync);
+    return () => { clearInterval(interval); still.removeEventListener('change', sync); };
   }, []);
 
   return (
@@ -344,7 +354,7 @@ const LenticularBrandmark = ({ onClick, user }) => {
       color: "var(--acc)",
       height: '1.4rem',
       width: 'auto', // Removed hard constraint to prevent "ncandescent" clipping
-      minWidth: 'clamp(240px, 28vw, 300px)',
+      minWidth: 'min(clamp(240px, 28vw, 300px), 60vw)',
       flexShrink: 0,
       display: 'flex',
       alignItems: 'center',
@@ -441,6 +451,17 @@ function AppInner() {
   const [showCompass, setShowCompass] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const [showObservatory, setShowObservatory] = useState(false); // The Double-Secret Backend
+  // The Observatory door appears in development, or on a device where the steward has opened
+  // creativesteeping.com/?steward once. The Observatory reads only this device's own local
+  // aggregates, so this is a quiet door rather than a lock, and no address ships in the bundle.
+  const isPhone = useIsPhone();
+  const [stewardDoor] = useState(() => {
+    if (import.meta.env.DEV) return true;
+    try {
+      if (new URLSearchParams(window.location.search).has('steward')) localStorage.setItem('steeping_steward', '1');
+      return localStorage.getItem('steeping_steward') === '1';
+    } catch { return false; }
+  });
   const [showLegacyPortal, setShowLegacyPortal] = useState(false); // The Social Geometry Generator
   const [showCalendar, setShowCalendar] = useState(false); // The Echolocation Sonar Map
   const [activeVessel, setActiveVessel] = useState(null); // The currently open vessel
@@ -458,6 +479,43 @@ function AppInner() {
   const [isClosingVessel, setIsClosingVessel] = useState(false);
   const [hasEngaged5D, setHasEngaged5D] = useState(() => localStorage.getItem('steeping_5d_engaged') === 'true');
   const [lockedTooltipOpen, setLockedTooltipOpen] = useState(null); // vessel.num of locked tooltip showing
+  // Keyboard path through the vessel matrix: Tab enters once, arrow keys move between vessels
+  // (a roving tabindex), Home and End jump to the first and last. Columns are read from the
+  // live grid, so Up and Down follow the layout at every screen width.
+  const [vesselFocus, setVesselFocus] = useState(0);
+  // THE TURN (6.7): after the visitor gives their name, it holds alone for one breath (about
+  // four seconds) before "Where Do You Find Your Self?" arrives. A tap or key shortens the breath.
+  const [turnHeld, setTurnHeld] = useState(false);
+  const vesselTileRefs = useRef([]);
+  const vesselMatrixRef = useRef(null);
+  const onVesselMatrixKeyDown = useCallback((e) => {
+    const tiles = vesselTileRefs.current.filter(Boolean);
+    const from = tiles.indexOf(document.activeElement);
+    if (from < 0) return;
+    let cols = 1;
+    try { cols = getComputedStyle(vesselMatrixRef.current).gridTemplateColumns.split(' ').filter(Boolean).length || 1; } catch { /* layout unavailable */ }
+    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
+    let to = from;
+    if (step !== undefined) to = Math.min(tiles.length - 1, Math.max(0, from + step));
+    else if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = tiles.length - 1;
+    else return;
+    e.preventDefault();
+    setVesselFocus(to);
+    tiles[to]?.focus();
+  }, []);
+  // Entries in the visitor's archive, read once per render for every tile (vessels 02+ open at five).
+  // When a vessel closes, focus returns to the tile that opened it.
+  const vesselWasOpenRef = useRef(false);
+  const vesselFocusRef = useRef(0);
+  useEffect(() => {
+    if (!activeVessel && vesselWasOpenRef.current) {
+      setTimeout(() => vesselTileRefs.current[vesselFocusRef.current]?.focus({ preventScroll: true }), 0);
+    }
+    vesselWasOpenRef.current = !!activeVessel;
+  }, [activeVessel]);
+  let archiveDepth = 0;
+  try { archiveDepth = JSON.parse(localStorage.getItem('steeping_historical_score') || '[]').length; } catch { /* private browsing */ }
   const urlDirectedPhase = useRef(false); // prevents tier-aware routing from overriding URL-set phase
 
   // Accessibility: Reading Lens Mode (dyslexia-supportive typography)
@@ -648,6 +706,29 @@ function AppInner() {
 
   // Initialize the Sonnet Audio Engine (receives steep for harmonic modulation)
   const { initEngine, updateBinauralTracking, playStrikingBowl, playHarmonicChord, playAlgoraveSynth, playConsideringHarmonic, playSandSonnet, playCompletionCue, playRootForagingFrequency, playSteamDeclaration, playPingCrossing, setMasterVolume, setAmbientActive, setSymphonyTuning, setEssayistAmbient, playEssayistTransition } = useSonnetEngine(mode, eqParams, steepForSonic);
+
+  const enterThroughTheTurn = useCallback(() => {
+    initEngine(); // a first tap on the button reaches here before any other gesture wakes the sound
+    setPhase("portal");
+    setTurnHeld(true);
+    playEssayistTransition('breath');
+  }, [initEngine, playEssayistTransition]);
+
+  // The breath ends after four seconds, or about one second after the visitor taps or presses a key.
+  useEffect(() => {
+    if (!turnHeld) return undefined;
+    let end = setTimeout(() => setTurnHeld(false), 4000);
+    const shorten = () => { clearTimeout(end); end = setTimeout(() => setTurnHeld(false), 900); };
+    const t = setTimeout(() => {           // ignore the Enter that started the turn
+      window.addEventListener('pointerdown', shorten, { once: true });
+      window.addEventListener('keydown', shorten, { once: true });
+    }, 300);
+    return () => {
+      clearTimeout(end); clearTimeout(t);
+      window.removeEventListener('pointerdown', shorten);
+      window.removeEventListener('keydown', shorten);
+    };
+  }, [turnHeld]);
 
   // VAPOR: the entrance/wayfinding "what is alive in you" textarea dissolves what's deleted.
   const { canvasRef: sageVaporRef, burst: sageVaporBurst, sweep: sageVaporSweep } = useVaporField();
@@ -1037,7 +1118,7 @@ function AppInner() {
                     title={`Departing presence: ${user.email}`}>
                     <b>( DEPART )</b>
                   </button>
-                  {user?.email === 'thealienscool@gmail.com' && (
+                  {stewardDoor && (
                     <>
                     <button onClick={() => { setShowObservatory(true); setNavMenuOpen(false); }} style={{
                       background: 'none', border: 'none',
@@ -1231,8 +1312,8 @@ function AppInner() {
                     }
                   }
 
-                  if (e.key === "Enter" && identity.trim().length > 2) {
-                    setPhase("portal");
+                  if (e.key === "Enter" && identity.trim().length > 0) {
+                    enterThroughTheTurn();
                   }
                 }}
               />
@@ -1240,7 +1321,8 @@ function AppInner() {
                 className="enter-button"
                 aria-label="Commence Steeping :: begin your journey"
                 onClick={() => {
-                  if (identity.trim().length > 2) setPhase("portal");
+                  if (identity.trim().length > 0) enterThroughTheTurn();
+                  else document.querySelector('.entrance-input-group input')?.focus();
                 }}
               >
                 <b>[ COMMENCE STEEPING ]</b>
@@ -1280,7 +1362,7 @@ function AppInner() {
 
             {/* THE SAGE ENCOUNTER (CINEMATIC MOCKUP) */}
             {!activeVessel && (
-              <div className="sage-encounter" style={{
+              <div className={`sage-encounter${turnHeld ? ' turn-held' : ''}`} style={{
                 width: '100%', maxWidth: '700px', margin: '10vh auto 15vh auto',
                 display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center'
               }}>
@@ -1294,12 +1376,12 @@ function AppInner() {
                   <span style={{ color: 'var(--acc)' }}>{identity || "Traveler"}</span>.
                 </h2>
 
-                <div style={{ fontFamily: 'var(--fBody)', fontSize: '1.2rem', color: 'var(--t2)', marginBottom: 'var(--space-md)' }}>
-                  Where Do You Find Your Self?
+                <div aria-live="polite" style={{ fontFamily: 'var(--fBody)', fontSize: '1.2rem', color: 'var(--t2)', marginBottom: 'var(--space-md)' }}>
+                  {turnHeld ? null : 'Where Do You Find Your Self?'}
                 </div>
 
                 <div style={{ fontFamily: 'var(--fMono)', fontSize: '0.65rem', letterSpacing: '0.2em', color: 'var(--acc)', opacity: 0.5, marginBottom: 'var(--space-xl)', textTransform: 'uppercase' }}>
-                  [ sage essayist ]
+                  sage essayist
                 </div>
 
                 {!sageExpanded ? (
@@ -1321,7 +1403,7 @@ function AppInner() {
                 ) : (
                   <div style={{ width: '100%', position: 'relative' }}>
                     <div style={{ position: 'absolute', top: '-15px', right: '0', fontFamily: 'var(--fMono)', fontSize: '0.65rem', color: 'var(--acc)', opacity: sageTestingBusy ? 0.8 : 0, transition: 'opacity 0.5s', letterSpacing: '0.1em' }}>
-                        [ something is arriving ]
+                        the sage is listening
                     </div>
                     <textarea
                       id="sage-textarea-input"
@@ -1429,7 +1511,7 @@ function AppInner() {
                           color: 'var(--acc)', textTransform: 'uppercase',
                           animation: 'pulse 1.5s infinite alternate'
                         }}>
-                          [ holding this ]
+                          held for you
                         </div>
                       </div>
                     ) : (
@@ -1460,7 +1542,7 @@ function AppInner() {
 
             {/* Hex-Kintsugi Grid OR Active Vessel Detail */}
             {!activeVessel ? (
-              <div className="vessel-matrix">
+              <div className="vessel-matrix" role="list" aria-label="The vessels" ref={vesselMatrixRef} onKeyDown={onVesselMatrixKeyDown}>
                 {(isInneractive ? VESSELS_L2 : VESSELS).map((vessel, i) => {
                   // VESSEL UNLOCKING :: Dual-path: archive depth OR behavioral readiness.
                   // Path 1 (archiveReady): 5+ historical score entries (the original Cryo-Lock).
@@ -1468,10 +1550,7 @@ function AppInner() {
                   // W1-W4 and 01 always unlocked. Vessels 02+ require at least one path.
                   // justUnlocked triggers the bioluminescent-bloom CSS animation.
                   // See VESSEL_STEEP_AFFINITY + computeVesselResonance() in useSageWayfinding.jsx.
-                  let historicalDepth = 0;
-                  try {
-                    historicalDepth = JSON.parse(localStorage.getItem('steeping_historical_score') || '[]').length;
-                  } catch (e) { }
+                  const historicalDepth = archiveDepth;
 
                   const vesselString = vessel.id?.split('.')[1] || "0";
                   const vesselNumber = vesselString.startsWith('W') ? 0 : parseInt(vesselString, 10);
@@ -1485,12 +1564,14 @@ function AppInner() {
                   return (
                     <motion.div
                       key={vessel.num}
+                      role="listitem"
+                      className="hex-vessel-cell"
                       initial={{ opacity: 0, y: 30 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 1.2, delay: i * 0.1, ease: "easeOut" }}
                       style={{
                         position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center',
-                        transform: `translate3d(calc(var(--mouse-x, 0) * ${isLocked ? '10px' : '25px'}), calc(var(--mouse-y, 0) * ${isLocked ? '10px' : '25px'}), 0)`,
+                        transform: `translate3d(calc(var(--mouse-x, 0) * var(--drift) * ${isLocked ? 0.4 : 1}), calc(var(--mouse-y, 0) * var(--drift) * ${isLocked ? 0.4 : 1}), 0)`,
                         transition: 'transform 0.4s ease-out, opacity 1.2s ease-out, top 1.2s ease-out' // Note y transition is handled by framer but we smooth out parallax
                       }}
                     >
@@ -1504,6 +1585,18 @@ function AppInner() {
 
                       <div
                         className="hex-vessel"
+                        ref={(el) => { vesselTileRefs.current[i] = el; }}
+                        role="button"
+                        tabIndex={i === Math.min(vesselFocus, (isInneractive ? VESSELS_L2 : VESSELS).length - 1) ? 0 : -1}
+                        aria-label={isLocked
+                          ? `Vessel ${vessel.num}, ${String(vessel.name).replace(/\s+/g, " ")}. Resting for now. Press Enter to learn how it opens.`
+                          : `Vessel ${vessel.num}, ${String(vessel.name).replace(/\s+/g, " ")}. Press Enter to open.`}
+                        aria-describedby={isLocked && lockedTooltipOpen === vessel.num ? `vessel-note-${i}` : undefined}
+                        onFocus={() => { setVesselFocus(i); vesselFocusRef.current = i; }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); }
+                          if (e.key === 'Escape' && lockedTooltipOpen === vessel.num) setLockedTooltipOpen(null);
+                        }}
                         style={{
                           cursor: isLocked ? 'not-allowed' : 'pointer',
                           filter: isLocked ? 'grayscale(100%) opacity(0.5)' : 'none',
@@ -1647,10 +1740,10 @@ function AppInner() {
 
                       {/* Guidance note :: outside hex-vessel so clip-path/overflow don't hide it */}
                       {isLocked && lockedTooltipOpen === vessel.num && (
-                        <div style={{
+                        <div id={`vessel-note-${i}`} role="status" style={{
                           position: 'absolute', top: 'calc(100% + 16px)', left: '50%',
                           transform: 'translateX(-50%)',
-                          width: '300px', background: 'rgba(0,0,0,0.98)',
+                          width: 'min(300px, 90vw)', background: 'rgba(0,0,0,0.98)',
                           border: `1px solid var(--acc)`, padding: '24px',
                           fontFamily: 'var(--fBody)', fontSize: '1.05rem', color: 'var(--t1)',
                           lineHeight: 1.6, textAlign: 'center', zIndex: 30,
@@ -2187,6 +2280,14 @@ function AppInner() {
       {showObservatory && <OntologicalObservatory m={m} onClose={() => setShowObservatory(false)} playStrikingBowl={playKeystroke} playAlgoraveSynth={playAlgoraveSynth} wayfindingState={wayfindingState} />}
       {showLegacyPortal && <LegacyScreengrabPortal m={m} onClose={() => setShowLegacyPortal(false)} playStrikingBowl={playKeystroke} playAlgoraveSynth={playAlgoraveSynth} />}
       {showCalendar && <SteepingCalendar m={m} onClose={() => setShowCalendar(false)} playStrikingBowl={playKeystroke} playAlgoraveSynth={playAlgoraveSynth} />}
+      {/* DYNAMIC STILLNESS CATALYSTS (Phase 07) :: portal only */}
+      {phase === 'portal' && <StillnessCatalyst m={m} wayfindingState={wayfindingState} codexSurface={codexReady && surface ? surface : null} />}
+
+      {/* THE TIDE LINE (6.2): on phones the timer and sound controls live in one sheet behind the
+          ∴ button; on wider screens this wrapper has display: contents and changes nothing. */}
+      <TideLine />
+      <div id="tide-sheet" className="tide-sheet" {...(isPhone ? { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Sound and pause controls' } : {})}>
+      {isPhone && <TideSheetHeader />}
       {/* RITUAL TIMERS (Phase 06 Container) */}
       <GlobalSteepingTimer
         m={m}
@@ -2202,18 +2303,17 @@ function AppInner() {
 
 
 
-      {/* DYNAMIC STILLNESS CATALYSTS (Phase 07) :: portal only */}
-      {phase === 'portal' && <StillnessCatalyst m={m} wayfindingState={wayfindingState} codexSurface={codexReady && surface ? surface : null} />}
-
       {/* SONIC AWARENESS CONTROLS */}
-      <div
-        className="sonic-controls"
-        onClick={(e) => { e.stopPropagation(); setSonicExpanded(!sonicExpanded); }}
-        style={{ cursor: 'pointer' }}
-      >
-        <div className="sonic-label" style={{ marginBottom: sonicExpanded ? 'var(--space-md)' : '0', transition: 'margin 0.4s ease' }}>
-          {sonicExpanded ? '[ SONIC AWARENESS ]' : 'SONIC AWARENESS'}
-        </div>
+      <div className="sonic-controls" onClick={(e) => e.stopPropagation()}>
+        <button
+          type="button"
+          className="sonic-label"
+          aria-expanded={sonicExpanded}
+          onClick={() => setSonicExpanded(!sonicExpanded)}
+          style={{ marginBottom: sonicExpanded ? 'var(--space-md)' : '0', transition: 'margin 0.4s ease', background: 'none', border: 'none', padding: 0, font: 'inherit', letterSpacing: 'inherit', textAlign: 'left', cursor: 'pointer', minHeight: '44px' }}
+        >
+          [ SONIC AWARENESS ]
+        </button>
 
         {sonicExpanded && (
           <motion.div
@@ -2284,6 +2384,7 @@ function AppInner() {
             </div>
           </motion.div>
         )}
+      </div>
       </div>
 
       {/* The Underworld UI Layer */}

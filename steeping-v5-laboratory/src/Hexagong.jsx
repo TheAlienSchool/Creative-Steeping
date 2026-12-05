@@ -362,7 +362,14 @@ export function Hexagong({ vesselData, modeString, playAlgoraveSynth, onExit }) 
             {/* BBB Live Typing Trace has been moved inside the bottom footer ticker */}
 
             <div style={{ position: 'absolute', top: '2rem', left: '2rem', fontFamily: 'var(--fMono)', fontSize: '1rem', fontWeight: 'bold', color: 'var(--t1)', letterSpacing: '0.2em', zIndex: 10, display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <span>[ THE HEXAGONG IS LIVE ]</span>
+                <span>THE HEXAGONG IS LIVE</span>
+                <button type="button" onClick={onExit} aria-label="Leave the Hexagong" style={{
+                    background: 'none', border: 'none', color: 'var(--t2)', cursor: 'pointer',
+                    fontFamily: 'var(--fMono)', fontSize: '0.75rem', letterSpacing: '0.2em',
+                    minWidth: '44px', minHeight: '44px', padding: '0 0.5rem'
+                }}>
+                    [ LEAVE ] <span style={{ opacity: 0.7, fontWeight: 'normal' }}>· Esc</span>
+                </button>
                 {cosmicEvent?.type === 'neutrino' && (
                     <span style={{ color: m.accent, fontSize: '0.8rem', animation: 'event-flash 0.5s infinite alternate' }}>⚠ NEUTRINO FLUX ⚠</span>
                 )}
@@ -375,13 +382,22 @@ export function Hexagong({ vesselData, modeString, playAlgoraveSynth, onExit }) 
                 </div>
             </div>
 
+            {/* Spoken once on arrival, so a screen-reader visitor knows the page has become an instrument. */}
+            <div className="sr-only" role="status">
+                You are in the Hexagong. Each key you press sounds a tone. Press Escape, or the Leave button, to return to the vessel.
+            </div>
+
             <input
                 ref={inputRef}
                 autoFocus
+                aria-label="Hexagong keys. Each key sounds a tone. Press Escape to leave."
                 onKeyDown={handleKeyDown}
                 onChange={(e) => { e.target.value = ''; }}
-                onBlur={() => {
-                    setTimeout(() => { if (inputRef.current) inputRef.current.focus(); }, 10);
+                onBlur={(e) => {
+                    // Keep the keys listening when focus drifts to nothing (a click on empty space),
+                    // and let the visitor move on when they Tab or choose another control.
+                    if (e.relatedTarget) return;
+                    setTimeout(() => { if (inputRef.current && !document.activeElement?.matches('button, a, input, textarea, select, [tabindex]')) inputRef.current.focus(); }, 10);
                 }}
                 style={{ position: 'absolute', top: '-100px', left: '-100px', opacity: 0, width: '1px', height: '1px' }}
             />
@@ -462,7 +478,7 @@ export function Hexagong({ vesselData, modeString, playAlgoraveSynth, onExit }) 
                         {cosmicEvent && (
                             <>
                                 <span style={{ color: m.accent, fontWeight: 'bold' }}>► {cosmicEvent.display} </span>
-                                <span style={{ color: '#ff0f60', opacity: 0.8, letterSpacing: '0.4em' }}>[ DECRYPTING ]</span>
+                                <span style={{ color: '#ff0f60', opacity: 0.8, letterSpacing: '0.4em' }}>DECRYPTING</span>
                                 <span style={{ color: m.text1, opacity: 0.7 }}>...LAST JUDGEMENT PROTOCOL...</span>
                                 <span style={{ color: m.accent, fontWeight: 'bold' }}>► {cosmicEvent.display} </span>
                             </>

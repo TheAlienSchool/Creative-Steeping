@@ -1,6 +1,24 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from './supabaseClient';
 
+// Test steepers for local development. In a production build this map is empty, so no
+// test address ships to visitors and no shortcut can grant an access tier.
+// Real tiers always come from steeper_profiles in Supabase.
+const MOCK_KEY = 'mock_steeping_session';
+const DEV_STEEPERS = import.meta.env.DEV
+    ? { 'test@noemail.steep': { id: 'test-2', email: 'test@noemail.steep', access_tier: 'engaged' } }
+    : {};
+
+// Reads a stored test session, and trusts only addresses in DEV_STEEPERS. The profile
+// (and so the tier) always comes from the map, never from what was stored.
+function readDevSession() {
+    try {
+        const s = JSON.parse(localStorage.getItem(MOCK_KEY) || 'null');
+        const profile = s?.user?.email && DEV_STEEPERS[s.user.email];
+        return profile ? { session: s, profile } : null;
+    } catch { return null; }
+}
+
 const AuthContext = createContext({
     session: null,
     user: null,
@@ -17,26 +35,20 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        // Intercept local mock sessions for testing so they persist across page reloads
-        const mockS = localStorage.getItem('mock_steeping_session');
-        if (mockS) {
-            try {
-                const s = JSON.parse(mockS);
-                setSession(s);
-                setUser(s.user);
-
-                const TEST_EMAILS = {
-                    'thealienscool@gmail.com': { id: 'test-1', email: 'thealienscool@gmail.com', access_tier: 'inneractive' },
-                    'test@noemail.steep': { id: 'test-2', email: 'test@noemail.steep', access_tier: 'engaged' },
-                    'qdubbya@yahoo.com': { id: 'test-3', email: 'qdubbya@yahoo.com', access_tier: 'inneractive' }
-                };
-
-                if (s.user?.email && TEST_EMAILS[s.user.email]) {
-                    setProfile(TEST_EMAILS[s.user.email]);
-                }
+        // A test session (development builds only) lets the team walk the signed-in
+        // experience without waiting for email. Production builds never read it, and clear
+        // any test session left behind by earlier releases.
+        if (!import.meta.env.DEV) {
+            try { localStorage.removeItem(MOCK_KEY); } catch { /* private browsing */ }
+        } else {
+            const mock = readDevSession();
+            if (mock) {
+                setSession(mock.session);
+                setUser(mock.session.user);
+                setProfile(mock.profile);
                 setLoading(false);
                 return;
-            } catch (e) { }
+            }
         }
 
         // Get initial session
@@ -49,7 +61,7 @@ export const AuthProvider = ({ children }) => {
 
         // Listen for auth changes
         const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-            if (localStorage.getItem('mock_steeping_session')) return; // Ignore Supabase updates if testing locally
+            if (import.meta.env.DEV && readDevSession()) return; // a development test session is active
 
             setSession(session);
             setUser(session?.user ?? null);
@@ -82,20 +94,14 @@ export const AuthProvider = ({ children }) => {
     };
 
     const signInWithMagicLink = async (email) => {
-        // Testing Bypass: Eternally Approved Email IDs
-        const TEST_EMAILS = {
-            'thealienscool@gmail.com': { id: 'test-1', email: 'thealienscool@gmail.com', access_tier: 'inneractive' },
-            'test@noemail.steep': { id: 'test-2', email: 'test@noemail.steep', access_tier: 'engaged' },
-            'qdubbya@yahoo.com': { id: 'test-3', email: 'qdubbya@yahoo.com', access_tier: 'inneractive' }
-        };
-
-        if (TEST_EMAILS[email.toLowerCase()]) {
-            const mockUser = TEST_EMAILS[email.toLowerCase()];
-            const s = { user: { id: mockUser.id, email: mockUser.email }, access_token: 'mock-token' };
-            localStorage.setItem('mock_steeping_session', JSON.stringify(s));
+        // Development builds only: a test address signs in at once, without email.
+        const devProfile = DEV_STEEPERS[email.trim().toLowerCase()];
+        if (devProfile) {
+            const s = { user: { id: devProfile.id, email: devProfile.email }, access_token: 'mock-token' };
+            localStorage.setItem(MOCK_KEY, JSON.stringify(s));
             setSession(s);
             setUser(s.user);
-            setProfile(mockUser);
+            setProfile(devProfile);
             return;
         }
 
@@ -110,7 +116,7 @@ export const AuthProvider = ({ children }) => {
 
     const signOut = async () => {
         if (session && session.access_token === 'mock-token') {
-            localStorage.removeItem('mock_steeping_session');
+            localStorage.removeItem(MOCK_KEY);
             setUser(null);
             setProfile(null);
             setSession(null);
