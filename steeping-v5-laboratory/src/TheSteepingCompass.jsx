@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from './supabaseClient';
 
 import { GuidedJourneyModule } from './GuidedJourneyModule';
+import { SteeperverseFooter } from './SteeperverseFooter';
 
 export const TheSteepingCompass = ({ m, onClose, playStrikingBowl, playAlgoraveSynth, activeVessel, generateSonicSketch, askSage, sageResponse, isThinking, playCompletionCue }) => {
     // The Five Dimensions of the Steeping Experience
@@ -339,6 +340,7 @@ export const TheSteepingCompass = ({ m, onClose, playStrikingBowl, playAlgoraveS
                 )}
             </AnimatePresence>
 
+            <SteeperverseFooter />
         </motion.div>
     );
 };

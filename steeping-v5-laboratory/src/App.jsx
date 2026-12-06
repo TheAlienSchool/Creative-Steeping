@@ -44,6 +44,7 @@ import { EngagePage } from './EngagePage';
 import { CreativeContext } from './CreativeContext';
 import { TideLine, TideSheetHeader } from './TideLine';
 import { useIsPhone } from './useIsPhone';
+import { SteeperverseFooter } from './SteeperverseFooter';
 
 import './App.css';
 
@@ -472,8 +473,8 @@ function AppInner() {
   const [authOpen, setAuthOpen] = useState(false); // Authentication popup state
   const [navMenuOpen, setNavMenuOpen] = useState(false); // Hamburger menu state
   const [aboutOpen, setAboutOpen] = useState(false); // About Creative Steeping panel
-  const [privacyOpen, setPrivacyOpen] = useState(false); // Privacy Policy panel
-  const [pressOpen, setPressOpen] = useState(false); // Press panel
+  const [privacyOpen, setPrivacyOpen] = useState(() => /^\/privacy\/?$/i.test(window.location.pathname)); // Privacy Policy panel
+  const [pressOpen, setPressOpen] = useState(() => /^\/press\/?$/i.test(window.location.pathname)); // Press panel
   const [showOrientation, setShowOrientation] = useState(false); // Orient Me overlay
   const [orientationMode, setOrientationMode] = useState('core'); // 'core' (auto) | 'full' (nav-triggered)
   const [isClosingVessel, setIsClosingVessel] = useState(false);
@@ -520,6 +521,16 @@ function AppInner() {
 
   // Accessibility: Reading Lens Mode (dyslexia-supportive typography)
   const [readingMode, setReadingMode] = useState(() => localStorage.getItem('steeping_reading_mode') === 'true');
+
+  // The Steeperverse footer and the menu open Privacy, Press and About from anywhere
+  // (SteeperverseFooter.jsx). /privacy and /press open their panels straight from a link
+  // (see the privacyOpen and pressOpen state).
+  useEffect(() => {
+    const openers = { privacy: setPrivacyOpen, press: setPressOpen, about: setAboutOpen };
+    const onOpen = (e) => openers[e.detail]?.(true);
+    window.addEventListener('steeperverse-panel', onOpen);
+    return () => window.removeEventListener('steeperverse-panel', onOpen);
+  }, []);
 
   // Native URL Routing for independent portals
   useEffect(() => {
@@ -1221,6 +1232,18 @@ function AppInner() {
                 [ ABOUT CREÅTIVE STEEPING ]
               </button>
 
+              {/* Privacy Policy :: how we hold what visitors give us */}
+              <button onClick={() => { setPrivacyOpen(true); setNavMenuOpen(false); }} style={{
+                background: 'none', border: 'none',
+                color: 'var(--t2)', borderBottom: '1px solid transparent',
+                transition: 'border-bottom 1.2s ease, color 0.3s ease', cursor: 'pointer', fontFamily: 'var(--fMono)',
+                fontSize: '0.75rem', letterSpacing: '0.15em', textTransform: 'uppercase', whiteSpace: 'nowrap',
+                opacity: 0.8
+              }} onMouseEnter={e => { e.currentTarget.style.borderBottom = '1px solid var(--t2)'; e.currentTarget.style.opacity = 1; }}
+                onMouseLeave={e => { e.currentTarget.style.borderBottom = '1px solid transparent'; e.currentTarget.style.opacity = 0.8; }}>
+                [ PRIVACY POLICY ]
+              </button>
+
               {/* ④ PORTAL CONTEXT :: agentic context room integration */}
               <button onClick={() => { window.location.pathname = '/creative-context'; setNavMenuOpen(false); }} style={{
                 background: 'none', border: 'none',
@@ -1336,18 +1359,8 @@ function AppInner() {
 
           <WhatSteepersSay m={m} />
 
-          {/* Steeperverse Footer */}
-          <div style={{
-            position: 'absolute', bottom: 'var(--space-md)', width: '100%',
-            display: 'flex', justifyContent: 'center', gap: 'var(--space-xl)',
-            fontFamily: 'var(--fMono)', fontSize: '0.65rem', color: m.text2, letterSpacing: '0.15em',
-            zIndex: 10, opacity: 0.6
-          }}>
-            <span style={{ cursor: 'pointer', transition: 'color 0.3s' }} onClick={() => setPrivacyOpen(true)} onMouseEnter={e => e.currentTarget.style.color = m.accent} onMouseLeave={e => e.currentTarget.style.color = m.text2}>[ PRIVACY POLICY ]</span>
-            <span style={{ cursor: 'pointer', transition: 'color 0.3s' }} onClick={() => setPressOpen(true)} onMouseEnter={e => e.currentTarget.style.color = m.accent} onMouseLeave={e => e.currentTarget.style.color = m.text2}>[ PRESS ]</span>
-            <span style={{ cursor: 'pointer', transition: 'color 0.3s' }} onClick={() => setAboutOpen(true)} onMouseEnter={e => e.currentTarget.style.color = m.accent} onMouseLeave={e => e.currentTarget.style.color = m.text2}>[ ABOUT ]</span>
-            <span>CREÅTIVE STEEPING © {new Date().getFullYear()}</span>
-          </div>
+          {/* Steeperverse Footer :: Privacy, Press and About, wherever a visitor types */}
+          <SteeperverseFooter pinned />
         </div>
       ) : phase === "dashboard" ? (
         <SteepingSpaceDashboard
@@ -2063,7 +2076,7 @@ function AppInner() {
 
             {/* The Historical Score (Previously Phase 05) has been fully migrated directly into the Steeping Notes (SteepersLedger) and removed from the core App sequence to maintain a pristine, unbroken cinematic view. */}
 
-            <div style={{ height: '80px' }} />
+            <SteeperverseFooter />
           </main>
         </div>
       )
@@ -2397,7 +2410,7 @@ function AppInner() {
         <div onClick={() => setAboutOpen(false)} style={{
           position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.88)',
           backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
-          zIndex: 9000, display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
+          zIndex: 100001, display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
           padding: '20px', overflowY: 'auto'
         }}>
           <div onClick={e => e.stopPropagation()} style={{
@@ -2597,7 +2610,7 @@ function AppInner() {
           <div onClick={() => setPrivacyOpen(false)} style={{
             position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.88)',
             backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
-            zIndex: 9000, display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
+            zIndex: 100001, display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
             padding: '20px', overflowY: 'auto'
           }}>
             <div onClick={e => e.stopPropagation()} style={{
@@ -2665,7 +2678,7 @@ function AppInner() {
           <div onClick={() => setPressOpen(false)} style={{
             position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.88)',
             backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
-            zIndex: 9000, display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
+            zIndex: 100001, display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
             padding: '20px', overflowY: 'auto'
           }}>
             <div onClick={e => e.stopPropagation()} style={{

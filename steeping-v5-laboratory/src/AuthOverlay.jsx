@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from './useAuth';
 import { supabase } from './supabaseClient';
+import { SteeperverseFooter } from './SteeperverseFooter';
 
 export const AuthOverlay = ({ m, onClose }) => {
     const { user, signInWithMagicLink } = useAuth();
@@ -273,6 +274,7 @@ export const AuthOverlay = ({ m, onClose }) => {
                         </div>
                     </div>
                 </div>
+                <SteeperverseFooter />
             </div>
         </div>
     );
