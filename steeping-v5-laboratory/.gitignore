@@ -30,3 +30,6 @@ dist-ssr
 
 # Build artifacts
 public/codex.json
+
+# Steeping Post: the local clasp link to the Apps Script project
+apps-script/steeping-post/.clasp.json

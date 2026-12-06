@@ -1,6 +1,6 @@
 # Steeping Post :: what to prepare
 
-This page lists everything that needs your hands, your accounts or your decisions before we build Steeping Post (plan §4 and §5.3). Everything else (the code, the sheets' structure, the tests) Claude prepares and walks you through step by step when we arrive.
+This page lists everything that needs your hands, your accounts or your decisions before we build Steeping Post (plan §4 and §5.3). The code is written and waiting in `steeping-v5-laboratory/apps-script/steeping-post/`; its **README.md is the step-by-step walkthrough** for the sitting.
 
 Plan on one sitting of about **90 minutes** for the hands-on parts, best on a day after Open Steeps ends (December 10), with your phone nearby for sign-in confirmations.
 
@@ -44,6 +44,7 @@ Three random values connect the pieces. Generate each one in PowerShell and past
 |---|---|
 | `POST_SECRET` | Apps Script → Project Settings → Script Properties, **and** Supabase → Edge Functions → Secrets as `STEEPING_POST_SECRET` (the same value in both) |
 | `LOG_SALT` | Apps Script Script Properties only |
+| `SEALED_SHEET_ID`, `PUBLIC_SHEET_ID`, `STEWARD_EMAIL` | Apps Script Script Properties (not secret, but kept out of the code) |
 | Resend API key | Supabase Edge Function secret `RESEND_API_KEY` (Resend creates this one for you) |
 
 ---
@@ -53,12 +54,12 @@ Three random values connect the pieces. Generate each one in PowerShell and past
 | Step | Who | Time |
 |---|---|---|
 | Add Resend's DNS records at Bluehost | You, with values from Claude | 15 min, then wait |
-| Create two Google Sheets: **Steeping Post · Sealed** and **Steeping Post · Public** | You (Claude names the tabs and columns) | 5 min |
+| Create two blank Google Sheets: **Steeping Post · Sealed** and **Steeping Post · Public** | You (`setup()` makes the tabs and columns) | 5 min |
 | Create the Apps Script project, add Script Properties | You | 10 min |
 | Push the code with `clasp` (`clasp login` opens a Google sign-in for you) | Claude runs it; you sign in | 10 min |
 | Deploy as a web app: *Execute as: Me*, *Who has access: Anyone* | You, guided | 5 min |
 | Approve the script's permissions. Google shows "Google has not verified this app", because it is your own private script. Choose **Advanced → Go to Steeping Post**. It asks to send email as you and to edit your spreadsheets. | You | 5 min |
-| Set three time-driven triggers: letters each morning, the Line after letters, the health check hourly | You, guided (or Claude through the script) | 5 min |
+| Run `setup()` (one 7am trigger does letters, then the Line, then the health row) and `testAll()` | You, guided | 10 min |
 | Paste the web app URL and the shared secret into Supabase Edge Function secrets | You | 5 min |
 | Deploy the guard (Edge Function) | Claude | 5 min |
 | Send a test letter to yourself, then a test of the backup sender | Together | 10 min |

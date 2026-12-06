@@ -9,3 +9,13 @@ entrypoint = "./functions/sync-spreadsheet-arts/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/sync-spreadsheet-arts/*.html" ]
+
+# Steeping Post's guard (Build Plan §4.1). `post` needs the visitor's session.
+[functions.post]
+enabled = true
+verify_jwt = true
+
+# Supabase's Send Email Hook signs its own calls (Standard Webhooks), so no session is expected.
+[functions.post-signin-hook]
+enabled = true
+verify_jwt = false

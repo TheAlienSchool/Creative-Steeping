@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:ui": "vitest --ui",
-    "check:brackets": "node scripts/check-brackets.mjs"
+    "check:brackets": "node scripts/check-brackets.mjs",
+    "lint:gate": "node scripts/lint-gate.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.99.1",

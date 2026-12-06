@@ -120,7 +120,15 @@ The code speaks the visitor's language too, so anyone reading it, including a fu
 | **Hexagong** | The six-sided instrument at the centre of each vessel; you play it by touch or keyboard. | Vessels |
 | **The Sage** | A guide inside the site that responds to how you are moving through it. Everything it reads stays on your device. | The portal |
 | **Steeping Post** | The site's own post office: sign-in codes, letters to your later self, Notes. | Email |
-| **The Line** | The waiting list for Steeping Post when the day's post is full. | Sign-up |
+| **The Line** | The waiting list for a seat at Steeping Post. Every number it shows (your place, the wait) comes from the real count. | Steeping Post, the site |
+| **Seat** | A place at Steeping Post: with one, you can send letters to yourself. The practice itself is always open without one. | Steeping Post, the Chest |
+| **Locate your self** | Opens the writing space where the Sage responds to what you write. Your words stay on your device. | The portal, below your name |
+| **Sage essayist** | The Sage's written reflections, which appear as you write, in the voice of an essayist. | The portal |
+| **From the Archive** | Short passages from Creative Steeping's own writings, chosen to match where you are. | Vessels, the Sage |
+| **Active Pause** | A timer for sitting quietly for 5, 15 or 22 minutes, with a cup or a page in front of you. A bowl sounds and the words "Pause complete" appear when time is up. | The timer, the Steeping Room |
+| **The Tide Line** | On a phone, the small button marked Sound at the bottom right; the Tide Line is its name in the code and the plan, not on screen. Press it for the sound and pause controls; it steps aside while you scroll. | Phones |
+| **Open Steeps** | Scheduled days when a reading and a writing pad open for everyone, with a live session at 12:30 pm Eastern. | creativesteeping.com/opensteeps |
+| **The Steeping Room** | The page for each Open Steeps day: the reading, a writing pad, and a shared cup that fills as everyone in the room writes (only key presses are counted, never words). | creativesteeping.com/steep |
 
 ---
 

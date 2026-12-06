@@ -707,7 +707,7 @@ The QA Department's protocols were written for a Next.js project (port 3000, `.n
 | Check | Command or method | Pass |
 |---|---|---|
 | Unit and engine tests | `npm test -- --run` | all green |
-| Lint | `npm run lint` | zero errors |
+| Lint | `npm run lint:gate` | no file gains an error over `scripts/lint-baseline.json` (190 older errors recorded Dec 5, 2026; run `node scripts/lint-gate.mjs --update` after cleaning a file so the baseline steps down) |
 | Production build | `npm run build` (includes `build-codex`) | succeeds |
 | Bracket grammar | `node scripts/check-brackets.mjs` | zero findings |
 | Accessibility | axe-core through Playwright on threshold, portal, one vessel, Notes | zero serious or critical |

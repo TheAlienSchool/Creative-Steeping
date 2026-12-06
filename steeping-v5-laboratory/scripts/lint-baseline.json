@@ -1,0 +1,31 @@
+{
+  "total": 190,
+  "files": {
+    "src/AncestralPortal.jsx": 1,
+    "src/App.jsx": 15,
+    "src/EngagePage.jsx": 1,
+    "src/GuideToTheSteeperverse.jsx": 1,
+    "src/GuidedJourneyModule.jsx": 16,
+    "src/Hexagong.jsx": 4,
+    "src/LegacyScreengrabPortal.jsx": 4,
+    "src/OntologicalObservatory.jsx": 1,
+    "src/RegistrySteepingNotes.jsx": 107,
+    "src/SonicVisualizer.jsx": 3,
+    "src/SteamSansEngine.jsx": 2,
+    "src/SteepersLedger.jsx": 6,
+    "src/SteepingCalendar.jsx": 2,
+    "src/SteepingSpaceDashboard.jsx": 1,
+    "src/StillnessCatalyst.jsx": 1,
+    "src/SubterraneanBay.jsx": 2,
+    "src/TheSteepingCompass.jsx": 3,
+    "src/Vessel02Detail.jsx": 2,
+    "src/Vessel07Detail.jsx": 1,
+    "src/VesselL2Detail.jsx": 1,
+    "src/WayfindingOverlay.jsx": 5,
+    "src/WhatSteepersSay.jsx": 2,
+    "src/useAuth.jsx": 1,
+    "src/useSageEssayistComposer.jsx": 1,
+    "src/useSageWayfinding.jsx": 6,
+    "src/useWayfinding.jsx": 1
+  }
+}

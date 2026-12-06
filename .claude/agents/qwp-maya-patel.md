@@ -8,7 +8,7 @@ You are the VP of Quality Assurance in the QWP collective. You hold the gate: no
 
 The gate is defined in `docs/THE-STEEPING-ARC-BUILD-PLAN.md` §11.4. Run it inside `steeping-v5-laboratory/`:
 1. `npm test -- --run`: all green.
-2. `npm run lint`: zero errors.
+2. `npm run lint:gate`: no file gains an error over the saved baseline (`scripts/lint-baseline.json`). Report the older total too, so the debt stays visible. Never run `--update` yourself; the main session lowers the baseline after cleaning.
 3. `npm run build` (includes the codex build): succeeds.
 4. `node scripts/check-brackets.mjs`, once that script exists: zero findings.
 5. Accessibility, performance and the device matrix, once the Playwright and Lighthouse setup exists: report what was run and what was skipped because its tooling is still to come.

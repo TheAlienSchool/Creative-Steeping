@@ -1,0 +1,7 @@
+# clasp sends only these files to Google
+**/**
+!Config.gs
+!Ledger.gs
+!Code.gs
+!Mail.gs
+!appsscript.json
