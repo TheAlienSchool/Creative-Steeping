@@ -36,7 +36,7 @@ PING continuously scans your environment for meaningful patterns :: social dynam
 
 ### **2. Emotional Intelligence & Social Navigation**
 
-Through your insula and mirror neuron systems, PING provides real-time feedback on the emotional states of others and the authenticity of social interactions. This is not guesswork :: it is your brain's sophisticated capacity for interoceptive awareness and empathy in action.
+PING invites you to notice what rises in you around other people. Your insula helps you sense what is happening inside your own body, and mirror neuron systems are present as you watch another person act. Each is one part of a larger capacity. What you notice is an opening to explore, and you are the one who makes meaning of it.
 
 ### **3. Authenticity Detection**
 
@@ -99,7 +99,7 @@ Unlike external technologies, PING offers unparalleled benefits with zero ongoin
 
 PING is not a metaphor. It is a framework grounded in cutting-edge neuroscience research on what scientists call "Superior Pattern Processing" (SPP) :: the fundamental basis of human intelligence, language, imagination, and invention.
 
-The technology operates through coordinated activity across multiple brain regions, including the default mode network (creativity and mental time travel), the anterior cingulate cortex (conflict detection), the insula (emotional awareness), mirror neuron systems (empathy and social cognition), and the prefrontal cortex (complex decision-making and future modeling).
+The technology operates through coordinated activity across multiple brain regions, including the default mode network (creativity and mental time travel), the anterior cingulate cortex (conflict detection), the insula (emotional awareness), mirror neuron systems (present as we watch others act, one part of how we come to understand each other), and the prefrontal cortex (complex decision-making and future modeling).
 
 Recent studies confirm that human pattern recognition exceeds AI capabilities in context-dependent situations, emotional intelligence, creative problem-solving, and moral reasoning. PING represents the conscious activation of these innate capacities through Creative Awareness.
 

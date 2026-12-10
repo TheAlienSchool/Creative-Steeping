@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Facet Theatre: remembering who wrote what</title>
+<style>
+:root{--pool:#0A0F12;--water:#101A1F;--light:#F7F6F2;--silver:#B9B7B1;--gold:#D9B45A;--line:#2A3A42}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pool);color:var(--light);font:17px/1.55 "DM Sans","Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.7rem;margin:.2em 0}
+p{margin:.5em 0}
+.sub{color:var(--silver);max-width:62ch}
+button,select{font:inherit;color:var(--light);background:var(--water);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;min-height:44px}
+button:hover{border-color:var(--silver)}
+button[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.ring{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:0;list-style:none}
+.ring button{width:56px;height:56px;border-radius:14px;padding:0;position:relative}
+.ring button .mark{position:absolute;right:5px;bottom:1px;font-size:.8rem;color:var(--gold)}
+.screen{background:radial-gradient(ellipse at 50% 115%,#1c2e37 0,var(--water) 55%,#0b1216 100%);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.screen svg{display:block;width:100%;height:auto;max-height:46vh}
+.shot{padding:12px 20px;border-top:1px solid var(--line);color:var(--silver);font-style:italic}
+.window{text-align:center;padding:28px 16px 20px}
+.window .glyph{color:var(--gold);font-size:1.5rem}
+.window h2{font-size:clamp(1.4rem,4vw,2.2rem);margin:.15em 0;line-height:1.2}
+.window .who{font-size:1.15rem}
+.window .idea,.window .hook{color:var(--silver);max-width:60ch;margin:.7em auto}
+.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:16px}
+label{display:block;margin-bottom:6px}
+textarea{width:100%;min-height:86px;font:inherit;color:var(--light);background:var(--water);border:1px solid var(--line);border-radius:12px;padding:10px}
+.note{color:var(--silver);font-size:.92rem;margin-top:28px;max-width:70ch}
+.hide{display:none!important}
+/* motion */
+.turn{animation:turn 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.float{animation:float 4s ease-in-out infinite alternate}
+.swing{animation:swing 3.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top center}
+.cross{animation:cross 7s linear infinite}
+.pulse{animation:pulse 3s ease-in-out infinite alternate}
+.rock{animation:rock 3.5s ease-in-out infinite alternate;transform-origin:300px 220px}
+@keyframes turn{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@keyframes float{to{transform:translateY(-14px)}}
+@keyframes swing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes cross{from{transform:translateX(-150px)}to{transform:translateX(190px)}}
+@keyframes pulse{from{opacity:.35}to{opacity:1}}
+@keyframes rock{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.still *{animation:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>The Facet Theatre</h1>
+  <p class="sub">Each facet of the mirrorball holds one maker and one work, staged as a short scene. Watch the scene, say the names, then try again with them hidden. You choose the order and the pace.</p>
+
+  <div class="bar" role="group" aria-label="How to view">
+    <button type="button" id="watch" aria-pressed="true">Watch</button>
+    <button type="button" id="recall" aria-pressed="false">Recall</button>
+    <button type="button" id="prev">Previous</button>
+    <button type="button" id="next">Next</button>
+    <button type="button" id="mine">Next one I am still learning</button>
+    <button type="button" id="still" aria-pressed="false">Still the scene</button>
+  </div>
+
+  <ul class="ring" id="ring" aria-label="Facets"></ul>
+
+  <section class="screen" aria-live="polite">
+    <div id="stage"></div>
+    <div class="shot" id="shot"></div>
+  </section>
+
+  <section class="window" id="answer" aria-live="polite">
+    <div class="glyph" id="glyph" aria-hidden="true"></div>
+    <h2 id="title"></h2>
+    <div class="who" id="who"></div>
+    <p class="idea" id="idea"></p>
+    <p class="hook" id="hook"></p>
+  </section>
+
+  <section class="window hide" id="ask">
+    <h2>Who made it, and what is it called?</h2>
+    <p class="idea">Say it aloud first. Then look.</p>
+    <button type="button" id="reveal">Show the names</button>
+  </section>
+
+  <div class="bar hide" id="rate" role="group" aria-label="How did it go?">
+    <button type="button" data-r="had">I had it</button>
+    <button type="button" data-r="near">Nearly</button>
+    <button type="button" data-r="not">Not yet</button>
+  </div>
+
+  <div class="panel">
+    <div><label for="own">My own picture for this name (it will beat mine)</label><textarea id="own"></textarea></div>
+    <div><label for="thanks">What this work gave me</label><textarea id="thanks"></textarea></div>
+  </div>
+
+  <p class="note">Why it is built this way: a picture and words together, one place for each, and trying to remember before looking. Choosing your own pictures and order is the heart of heutagogy, self-determined learning (a word from Stewart Hase and Chris Kenyon). The sound hooks are memory games, not pronunciation guides; hear each name from its owner when you can. What you type stays on this device.</p>
+</main>
+
+<script>
+"use strict";
+const G='fill="#D9B45A"',S='fill="#B9B7B1"',W='fill="#F7F6F2"';
+const line=(d,c="#B9B7B1",w=6)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const circ=(x,y,r,f=S,cls="")=>`<circle class="${cls}" cx="${x}" cy="${y}" r="${r}" ${f}/>`;
+const person=(x,y,c="#F7F6F2")=>`<circle cx="${x}" cy="${y}" r="16" fill="${c}"/>`+line(`M${x} ${y+16}v52M${x-24} ${y+40}l24-12 24 12M${x-18} ${y+104}l18-36 18 36`,c,7);
+
+const REELS=[
+{g:"◇",t:"The Creative Habit",who:"Twyla Tharp",y:2003,
+ idea:"Creativity is a habit that is practiced.",
+ hook:"Twyla Tharp: she twirls beside a harp. Twirl, harp.",
+ shot:"A dancer turns beside a tall harp. The same turn, again and again.",
+ s:()=>`<g class="turn">${person(210,90)}${line("M186 130l-6-44M234 106l22 20","#D9B45A",6)}</g>`+line("M390 60v200h80C500 190 480 110 390 60Z","#D9B45A")+[410,430,450].map((x,i)=>line(`M${x} ${88+i*18}V258`,"#B9B7B1",2)).join("")},
+{g:"◇",t:"The Gifts of Imperfection",who:"Brené Brown",y:2010,
+ idea:"Imperfection can be met with courage and compassion.",
+ hook:"Brown: a gift in brown paper, with one tear that shows.",
+ shot:"A parcel in brown paper. Light comes through the torn corner.",
+ s:()=>`<g class="float"><rect x="220" y="110" width="170" height="140" rx="8" fill="#8a6243"/>`+line("M305 110v140M220 180h170","#F7F6F2",8)+line("M305 108c-30-40-70-10 0 0 70-10 30-40 0 0","#F7F6F2")+`<path class="pulse" d="M356 214l34-8v44h-30l8-18Z" ${G}/></g>`},
+{g:"◇",t:"Flow: The Psychology of Optimal Experience",who:"Mihaly Csikszentmihalyi",y:1990,
+ idea:"Being fully absorbed in what we are doing.",
+ hook:"Roughly CHICK-sent-me-high: chicks ride a current that carries them upward.",
+ shot:"Three chicks on a rising river of light, not looking down.",
+ s:()=>line("M40 270C180 270 200 150 330 150S460 60 580 50","#D9B45A",10)+[[150,230],[300,142],[450,92]].map(([x,y],i)=>`<g class="float" style="animation-delay:-${i}s">${circ(x,y,24,W)}${circ(x+18,y-22,14,W)}<path d="M${x+30} ${y-24}l16 5-16 7Z" ${G}/>${circ(x+22,y-25,3,'fill="#0A0F12"')}</g>`).join("")},
+{g:"◇",t:"The Wisdom of Insecurity",who:"Alan Watts",y:1951,
+ idea:"Meeting the present without gripping for certainty.",
+ hook:"Watts: a bare bulb, many watts, swinging.",
+ shot:"A rope bridge sways. Over it, a bulb swings and still gives light.",
+ s:()=>line("M60 230Q300 290 540 230")+line("M60 160Q300 220 540 160")+[130,220,300,380,470].map(x=>line(`M${x} ${x<200||x>400?178:190}v70`,"#B9B7B1",3)).join("")+`<g class="swing">${line("M300 0v80","#B9B7B1",3)}${circ(300,108,28,G)}<rect x="288" y="80" width="24" height="12" ${S}/></g>`},
+{g:"◇",t:"Cues of working together fuel intrinsic motivation",who:"Priyanka Carr and Gregory Walton",y:2014,
+ idea:"Feeling part of a team helped people stay with a hard puzzle.",
+ hook:"Carr and Walton: a car, and a wall. Push the car to the wall together.",
+ shot:"One person pushes a car toward a wall. Faint companions push beside them.",
+ s:()=>`<g opacity=".35">${person(110,130)}${person(160,138)}</g>`+person(215,128)+`<g class="float"><path d="M250 220v-34l34-34h70l34 34h28v34Z" ${S}/>${circ(285,224,20,G)}${circ(385,224,20,G)}</g>`+[0,1,2,3].map(r=>[0,1].map(c=>`<rect x="${470+c*52-(r%2)*18}" y="${100+r*36}" width="48" height="32" fill="#4d636e"/>`).join("")).join("")},
+{g:"◇",t:"From a distance: spontaneous self-distancing and adaptive self-reflection",who:"Özlem Ayduk and Ethan Kross",y:2010,
+ idea:"Stepping back, as an onlooker would, helped people reflect with less sting.",
+ hook:"Ayduk and Kross: a duck crosses. You watch from the balcony.",
+ shot:"From a high balcony you watch a small duck cross the road below.",
+ s:()=>line("M20 130h190M40 130v-46M90 130v-46M140 130v-46M190 130v-46M20 84h190")+person(115,26)+line("M0 262h600","#4d636e",3)+`<g class="cross"><ellipse cx="300" cy="232" rx="38" ry="24" ${G}/>${circ(334,202,17,G)}<path d="M348 200l22 6-22 7Z" ${W}/>${line("M290 254v10M314 254v10","#D9B45A",5)}</g>`},
+{g:"◇",t:"Self-compassion increases self-improvement motivation",who:"Juliana Breines and Serena Chen",y:2012,
+ idea:"Kindness toward a mistake went with more wish to make it right.",
+ hook:"Breines and Chen: a brain, a chin. A kind hand lifts the chin and the mind follows.",
+ shot:"A hand rises under a bowed chin. The head lifts, and a light comes on behind the brow.",
+ s:()=>`<g class="float">${circ(300,130,70,W)}<path class="pulse" d="M270 92c10-22 52-22 60 0 24 4 20 34-4 32-12 16-44 14-52 0-26 2-28-30-4-32Z" ${G}/>${line("M270 150q8 8 16 0M314 150q8 8 16 0M285 176q15 10 30 0","#0A0F12",4)}</g>`+line("M210 270q60 0 70-52q12-16 40-6l54 8","#B9B7B1",22)},
+{g:"◇",t:"Implementation intentions and goal achievement",who:"Peter Gollwitzer and Paschal Sheeran",y:2006,
+ idea:"Deciding ahead: if this happens, then I will do that.",
+ hook:"Gollwitzer: a goal. Sheeran: shears. A see-saw with a goal on one end snips into action.",
+ shot:"A see-saw. If this end goes down, then that end lifts the goal.",
+ s:()=>`<path d="M300 220l-34 54h68Z" ${S}/><g class="rock">`+line("M110 220h380","#F7F6F2",12)+line("M130 212v-70h74v70","#D9B45A")+line("M426 206l50-50M426 156l50 50","#B9B7B1")+circ(420,208,11,'fill="none" stroke="#B9B7B1" stroke-width="5"')+circ(482,208,11,'fill="none" stroke="#B9B7B1" stroke-width="5"')+`</g>`},
+{g:"◇",t:"Compensation",who:"Ralph Waldo Emerson",y:1841,
+ idea:"There is a crack in every made thing.",
+ hook:"Emerson: an ember. It glows in the crack.",
+ shot:"A dark stone. One ember breathes inside a split.",
+ s:()=>`<path d="M180 260l-20-110 90-90 130 20 60 100-40 80Z" fill="#33454e"/>`+line("M250 62l30 70-24 40 36 40-12 48","#0A0F12",14)+circ(270,172,18,G,"pulse")},
+{g:"◇",t:"Optimism: The Lesson of Ages",who:"Benjamin Blood",y:1860,
+ idea:"Through the crevice enters the light.",
+ hook:"Blood: a deep red beam through the crevice.",
+ shot:"Two cliffs, almost touching. A red beam pours through the gap.",
+ s:()=>`<path class="pulse" d="M292 20l-90 270h200L312 20Z" fill="#a33a3a"/><path d="M0 0h292l-18 90 22 80-24 130H0Z" fill="#33454e"/><path d="M312 0h288v300H330l-12-90 16-100Z" fill="#33454e"/>`},
+{g:"♪",t:"Anthem",who:"Leonard Cohen",y:1992,
+ idea:"A song of a crack and the light.",
+ hook:"Leonard Cohen: a lion holding a cone of light.",
+ shot:"A lion lifts a cone. Light fans out of it like a horn of sound.",
+ s:()=>`<path class="pulse" d="M300 160L560 60v200Z" ${G}/>`+Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return circ(180+62*Math.cos(a),150+62*Math.sin(a),24,'fill="#9a7a45"')}).join("")+circ(180,150,54,W)+circ(162,138,6,'fill="#0A0F12"')+circ(198,138,6,'fill="#0A0F12"')+line("M165 175q15 14 30 0","#0A0F12",5)+`<path d="M250 160l56-24v48Z" ${S}/>`},
+{g:"◇",t:"An Inquiry Concerning the Indications of Insanity",who:"John Conolly, reporting Dr. Samuel Parr",y:1830,
+ idea:"The crack let in light. We keep the light and set the verdict down.",
+ hook:"Parr: a parrot. Conolly: it stands on a cone. The parrot peers into a cracked pot that shines.",
+ shot:"A parrot on a cone looks into a cracked pot. The pot shines from the crack.",
+ s:()=>`<path d="M130 280l40-90 40 90Z" ${S}/><g class="float"><ellipse cx="170" cy="150" rx="30" ry="46" fill="#5c9c7a"/>${circ(182,102,24,'fill="#5c9c7a"')}<path d="M202 98q24 6 4 26l-8-12Z" ${G}/>${circ(188,96,4,'fill="#0A0F12"')}</g><path d="M340 140h130q30 70-10 130H350q-40-60-10-130Z" fill="#4d636e"/>`+line("M404 140l-14 40 20 30-14 34","#D9B45A",7)+circ(400,190,34,'fill="#D9B45A" opacity=".35"',"pulse")},
+{g:"◇",t:"A Burst of Light",who:"Audre Lorde",y:1988,
+ idea:"Essays that count care for one's own life as part of the struggle.",
+ hook:"Lorde: a lord of light, rising in one burst.",
+ shot:"A figure stands, and light breaks outward from them in every direction.",
+ s:()=>Array.from({length:16},(_,i)=>{const a=i*Math.PI/8;return line(`M${300+80*Math.cos(a)} ${150+80*Math.sin(a)}L${300+140*Math.cos(a)} ${150+140*Math.sin(a)}`,"#D9B45A",7)}).join("").replace(/<path /g,'<path class="pulse" ')+person(300,108)},
+{g:"◇",t:"Rest Is Resistance",who:"Tricia Hersey",y:2022,
+ idea:"Rest as a refusal to be treated as a machine.",
+ hook:"Hersey: her say. She says: lie down.",
+ shot:"A hammock rocks between two trees. Someone rests while the world pushes on.",
+ s:()=>line("M90 290V50M510 290V50","#5c7a5c",18)+`<g class="swing">`+line("M95 90Q300 300 505 90","#D9B45A",9)+circ(238,178,18,W)+line("M256 186q50 22 108 2","#F7F6F2",18)+`</g>`}
+];
+
+const KEY="facet-theatre-v1";
+const $=id=>document.getElementById(id);
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){saved={}}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
+const rec=i=>saved[i]||(saved[i]={own:"",thanks:"",r:""});
+let at=0,recall=false,shown=true;
+
+function ring(){
+  $("ring").innerHTML=REELS.map((r,i)=>{
+    const how=rec(i).r, mark={had:"●",near:"◐",not:"○"}[how]||"";
+    const said={had:", you had it",near:", nearly",not:", still learning"}[how]||"";
+    return `<li><button type="button" data-i="${i}" aria-pressed="${i===at}" aria-label="Facet ${i+1}${said}">${i+1}<span class="mark" aria-hidden="true">${mark}</span></button></li>`;
+  }).join("");
+}
+function draw(){
+  const r=REELS[at], hidden=recall&&!shown;
+  $("stage").innerHTML=`<svg viewBox="0 0 600 300" role="img" aria-label="${r.shot.replace(/"/g,"&quot;")}">${r.s()}</svg>`;
+  $("shot").textContent=r.shot;
+  $("glyph").textContent=r.g;
+  $("title").textContent=r.t;
+  $("who").textContent=r.who+" · "+r.y;
+  $("idea").textContent=r.idea;
+  $("hook").textContent=r.hook;
+  $("answer").classList.toggle("hide",hidden);
+  $("ask").classList.toggle("hide",!hidden);
+  $("rate").classList.toggle("hide",!(recall&&shown));
+  $("own").value=rec(at).own;
+  $("thanks").value=rec(at).thanks;
+  $("own").parentElement.classList.toggle("hide",hidden);
+  $("thanks").parentElement.classList.toggle("hide",hidden);
+  ring();
+}
+function go(i){at=(i+REELS.length)%REELS.length;shown=!recall;draw()}
+function mode(on){recall=on;shown=!on;$("watch").setAttribute("aria-pressed",!on);$("recall").setAttribute("aria-pressed",on);draw()}
+
+$("watch").onclick=()=>mode(false);
+$("recall").onclick=()=>mode(true);
+$("prev").onclick=()=>go(at-1);
+$("next").onclick=()=>go(at+1);
+$("mine").onclick=()=>{
+  const order=REELS.map((_,i)=>(at+1+i)%REELS.length);
+  const pick=order.find(i=>rec(i).r==="not")??order.find(i=>rec(i).r==="near")??order.find(i=>!rec(i).r)??order[0];
+  go(pick);
+};
+$("still").onclick=()=>{const on=document.body.classList.toggle("still");$("still").setAttribute("aria-pressed",on)};
+$("reveal").onclick=()=>{shown=true;draw()};
+$("ring").onclick=e=>{const b=e.target.closest("button");if(b){go(+b.dataset.i);$("ring").children[at].firstChild.focus()}};
+$("rate").onclick=e=>{const b=e.target.closest("button");if(b){rec(at).r=b.dataset.r;keep();ring()}};
+$("own").oninput=e=>{rec(at).own=e.target.value;keep()};
+$("thanks").oninput=e=>{rec(at).thanks=e.target.value;keep()};
+draw();
+</script>
+</body>
+</html>
