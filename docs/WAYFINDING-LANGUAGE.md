@@ -66,6 +66,20 @@ The order teaches the language. A name offered before its meaning asks the visit
 
 ---
 
+## Titles of works
+
+A book, study, song, or film stands without quotation marks, with room around it, so a reader can meet it as a possibility.
+
+| Mark | Kind | In writing | Standing alone |
+|---|---|---|---|
+| ◇ | Book or study | ◇ ***The Gifts of Imperfection*** (Brené Brown) | Mark, title, and maker, each on its own line |
+| ♪ | Song | ♪ ***Lean on Me*** (Bill Withers) | The same |
+| ▷ | Film | ▷ ***Healing Systems*** (Collective Change Lab) | The same |
+
+Quotation marks mean one thing: someone's exact words. On screen the mark is decorative, and hidden text says "Book", "Song", or "Film" for people who listen to the page.
+
+---
+
 ## Where each layer applies
 
 | Surface | What applies |
