@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<!-- Renders the email picture, Eight Teas, One Steam, from public/opensteeps/steam.js. To export: chrome --headless=new --force-device-scale-factor=2 --window-size=1200,900 --allow-file-access-from-files --screenshot=eight.png this-file, then scale to 1200 by 900 and save as public/opensteeps/eight-teas.jpg (under 150 KB). -->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#ECEBE6}canvas{display:block}</style></head>
+<body><canvas id="c" width="2400" height="1800" style="width:1200px;height:900px"></canvas>
+<script src="../../public/opensteeps/steam.js"></script>
+<script>const c=document.getElementById('c'),x=c.getContext('2d');x.scale(2,2);Steam.emailArt(x,1200,900);</script></body></html>

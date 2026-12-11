@@ -182,3 +182,27 @@ The words: "If something heavy rises, pause and reach for someone you trust. In 
 * The build stamp is now `20261211-support-lines`, so you can tell which page is live.
 * Checked locally: the page's own self-check passed all 189 frames in both modes, with no console errors; the new lines were viewed on a wide screen and a phone width.
 
+
+## 12. After the live week: survey, manual and update email (December 11)
+
+Kamau asked for one package for the 21 registrants. Built on branch `claude/open-steeps-reflect`; nothing is live until he says yes.
+
+| Piece | Where | What it does |
+|---|---|---|
+| The survey, *Your Shape in Steam* | `public/opensteeps/reflect/index.html` | Nine questions over the night window; the steam gathers as the Steeper goes and settles into a picture they may keep. Drafts stay on the device. |
+| Its database door | `supabase/migrations/20261211_open_steeps_reflections.sql` | A closed `reflections` table and `make_reflection()`. One row per steeper code (latest answers win); unnamed answers carry no code. Not yet applied. |
+| The instruction manual | `public/opensteeps/index.html` | What is CREÅTIVE STEEPING, the science of steeping, from steam to practice, how to steep, Steep with Kamau (Polychart), onward links. |
+| Registration, asleep | `public/opensteeps/register.html` | The old registration page, `noindex`. To wake it for a new week: copy it back over `index.html` (or point the `/opensteeps` rewrite at it) once the Apps Script registration app has its new dates. |
+| The Room's link | `public/steep/index.html` | "Tell Kamau what stayed with you" on Day 08's Onward slide and at the end of the reading view. No steeper code travels with it. Build stamp `20261211-reflect-link`. **Carry this block into the Room's outside source before the next rebuild.** |
+| Short address and QR | `vercel.json`, `docs/open-steeps-reflect/` | `creativesteeping.com/with-kamau` redirects to the booking section; QR in SVG and PNG, terracotta on bone, decoded and checked. |
+| The update email | `apps-script/SteepingRoom.gs` | `sendUpdatePreview()` to your own inbox, then `sendUpdateNow()` ten at a time, one email per code, with the *Eight Teas, One Steam* picture inline and the Workbook attached. |
+| The ledger tab | `apps-script/SteepingRoom.gs` | `refreshReflections()` fills "Research and Enhancement Ledger" each sync, as plain text so nothing typed can run as a formula. |
+
+**Repair made on the way:** the script read day headings with `String(h)`. A heading the sheet stores as a date reads as a full date to a script, so no day matched "Thu, Dec 3" and reminders and attendance marks stayed empty. `label_()` now reads a date heading the way the sheet shows it, and the script warns in its log when no day column matches.
+
+**Before sending the email**
+1. Upload `TheBackstory/CREATIVE STEEPING_The Workbook (email size).pdf` (5.6 MB; all 31 pages checked against the 10.8 MB original, text identical) to Drive.
+2. In the Apps Script project: Project Settings :: Script Properties :: add `WORKBOOK_FILE_ID` with that file's id.
+3. Paste the new `SteepingRoom.gs`, run `pauseRoomLinks()`, close the registration form.
+4. Run `sendUpdatePreview()` and read it in Gmail, light and dark.
+5. On Kamau's yes, run `sendUpdateNow()` until no rows are left.

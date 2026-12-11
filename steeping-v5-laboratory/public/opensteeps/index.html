@@ -3,49 +3,203 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Open Steeps · What is CREÅTIVE STEEPING?</title>
-<meta name="description" content="A steep into the new year as your self. Eight days of open steeping with Kamau, daily 12:30pm – 13:30pm ET, Dec 3 – Dec 10 2026. Free, on Google Meet.">
+<title>What is CREÅTIVE STEEPING? :: Open Steeps</title>
+<meta name="description" content="A hyper-connective journaling practice held with a cup of tea. The Steeping Room is open every day, and time with Kamau is a booking away.">
 <meta name="theme-color" content="#ECEBE6">
 <link rel="canonical" href="https://creativesteeping.com/opensteeps">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CREÅTIVE STEEPING">
-<meta property="og:title" content="What is CREÅTIVE STEEPING? A steep into the new year as your self.">
-<meta property="og:description" content="Eight days of open steeping with Kamau. Daily 12:30pm – 13:30pm ET, Dec 3 – Dec 10 2026. Free, on Google Meet.">
+<meta property="og:title" content="What is CREÅTIVE STEEPING?">
+<meta property="og:description" content="Make a cup of tea, enjoy your time with yourself, and savor your flavor. The Steeping Room is open every day.">
 <meta property="og:url" content="https://creativesteeping.com/opensteeps">
-<meta property="og:image" content="https://creativesteeping.com/opensteeps/og.jpg">
+<meta property="og:image" content="https://creativesteeping.com/opensteeps/eight-teas.jpg">
 <meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A white teacup of terracotta tea, stirred into a spiral, steam rising into a night of stars.">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="A white cup of tea before a night window, with eight strands of steam rising as one.">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  /* The registration page lives in Google Apps Script; this page frames it on creativesteeping.com. */
-  html, body { margin: 0; height: 100%; background: #ECEBE6; }
-  body { font: 18px/1.6 Verdana, system-ui, sans-serif; color: #0B0B0B; }
-  #wait { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; }
-  #wait p { margin: 0; max-width: 28em; }
-  #wait a { color: #0B0B0B; }
-  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+/* The instruction manual for CREÅTIVE STEEPING, at /opensteeps. Between live weeks it replaces the registration page,
+   which sleeps at /opensteeps/register.html. Words marked "Kamau's words" in comments are his and stay as written. */
+@font-face{font-family:"Atkinson";src:url(/opensteeps/fonts/atkinson-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Atkinson";src:url(/opensteeps/fonts/atkinson-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(/opensteeps/fonts/dm-sans.ttf) format("truetype");font-weight:100 1000;font-display:swap}
+:root{--ink:#0B0B0B;--bone:#F7F6F2;--paper:#ECEBE6;--graphite:#3A3A3C;--line:#C9C7C0;--terra2:#8E4229;--pad:clamp(18px,4vw,56px)}
+*{box-sizing:border-box}
+html{background:var(--paper);scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;font:18px/1.65 "Atkinson",Verdana,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+a{color:var(--terra2);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.skip{position:absolute;left:-9999px;top:8px;z-index:9;background:var(--ink);color:var(--bone);padding:10px 16px}
+.skip:focus{left:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px var(--pad);border-bottom:1px solid #9A9893}
+.brand{font:500 14px "DM Sans",sans-serif;letter-spacing:.08em}
+header nav{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 15px "DM Sans",sans-serif}
+header nav a{color:var(--ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+header nav a:hover{text-decoration:underline}
+main{max-width:1180px;margin:0 auto;padding:0 var(--pad) 40px}
+.kick{margin:0 0 12px;font:600 13px/1.4 "DM Sans",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--terra2)}
+h1,h2,h3{font-family:"DM Sans",system-ui,sans-serif;font-weight:400;letter-spacing:-.02em;margin:0 0 18px}
+h1{font-size:clamp(40px,6.4vw,72px);line-height:1.02}
+h2{font-size:clamp(30px,4.2vw,46px);line-height:1.08}
+h3{font-size:22px;font-weight:600;letter-spacing:0;margin-bottom:8px}
+p{margin:0 0 16px;max-width:38em}
+.lead{font-size:21px;line-height:1.6}
+.ask{font:500 clamp(24px,3vw,32px)/1.3 "DM Sans",sans-serif;margin-top:22px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding:clamp(36px,7vh,80px) 0}
+.hero img{display:block;width:100%;height:auto}
+.open{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin:0 0 clamp(40px,8vh,90px);padding:22px 26px;border:1px solid var(--ink);border-radius:16px;background:var(--bone)}
+.open p{margin:0;flex:1 1 22em;font-size:19px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 24px;border-radius:999px;border:1px solid var(--terra2);color:var(--terra2);background:transparent;font:600 16px "DM Sans",sans-serif;text-decoration:none}
+.btn.go{background:var(--terra2);color:var(--bone)}
+.btn:hover{text-decoration:underline}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+
+section.part{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:clamp(18px,4vw,64px);padding:clamp(36px,6vh,64px) 0;border-top:1px solid #9A9893}
+.sources{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:15px;color:var(--graphite)}
+.sources ul{list-style:none;margin:6px 0 0;padding:0}
+.sources li{margin:0 0 6px}
+.mark{color:var(--terra2);margin-right:6px}
+.kzA{font-size:21px;line-height:1.65}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.steps li{padding-left:18px;border-left:3px solid var(--terra2);font-size:19px}
+
+.offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:8px 0 18px}
+.offer{display:flex;flex-direction:column;padding:24px;border:1px solid var(--ink);border-radius:16px;background:var(--bone)}
+.offer .meta{font:600 14px "DM Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--graphite);margin-bottom:10px}
+.offer .price{font:500 30px "DM Sans",sans-serif;margin:0 0 12px}
+.offer .price small{display:block;font-size:15px;color:var(--graphite)}
+.offer p{font-size:17px}
+.offer .btn{margin-top:auto;align-self:flex-start}
+.fine{font-size:15px;color:var(--graphite)}
+.onward{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.onward a{display:block;padding:22px 24px;border:1px solid var(--ink);border-radius:16px;color:var(--ink);text-decoration:none;background:var(--bone)}
+.onward a b{display:block;font:600 20px "DM Sans",sans-serif}
+.onward a span{color:var(--graphite)}
+.onward a:hover b{text-decoration:underline}
+footer{max-width:1180px;margin:0 auto;padding:30px var(--pad) 60px;border-top:1px solid #9A9893;font-size:15px;color:var(--graphite)}
+
+@media (max-width:900px){
+  .hero,section.part{grid-template-columns:1fr}
+  .hero img{max-width:560px}
+  .offers,.onward{grid-template-columns:1fr}
+  header nav{display:none}
+}
 </style>
 </head>
 <body>
-<div id="wait" role="status">
-  <p>The kettle is on. The registration page is opening.<br><br>
-  If it does not appear, <a id="direct" href="#">open the registration page directly</a>.</p>
-</div>
-<iframe id="reg" title="Open Steeps registration" allow="clipboard-write; fullscreen; autoplay; encrypted-media"></iframe>
-<noscript><p style="padding:24px">Please <a href="https://script.google.com/macros/s/AKfycbzRvMiFjWkNd_vq7goXbP9oXFYEq7ToguuxalqW97RasnB9uTKROYEGMuMfBWFSnhJP/exec?utm_source=direct">open the registration page directly</a>.</p></noscript>
-<script>
-  // The live Apps Script web app. After a new deployment the URL stays the same.
-  var APP = 'https://script.google.com/macros/s/AKfycbzRvMiFjWkNd_vq7goXbP9oXFYEq7ToguuxalqW97RasnB9uTKROYEGMuMfBWFSnhJP/exec';
-  // Short paths for each channel: /opensteeps/email, /opensteeps/ig, /opensteeps/in
-  var ALIASES = { email: 'email', ig: 'instagram', instagram: 'instagram', in: 'linkedin', linkedin: 'linkedin' };
-  var seg = location.pathname.replace(/\/+$/, '').split('/').pop().toLowerCase();
-  var source = ALIASES[seg] || 'direct';
-  var url = APP + '?utm_source=' + encodeURIComponent(source);
-  document.getElementById('direct').href = url;
-  var frame = document.getElementById('reg');
-  frame.addEventListener('load', function () { document.getElementById('wait').style.display = 'none'; });
-  frame.src = url;
-</script>
+<a class="skip" href="#main">Skip to the page</a>
+<header>
+  <span class="brand">THE &Aring;LïEN SC&otilde;&Ouml;L for Creative Thinking</span>
+  <nav aria-label="On this page"><a href="#science">The science</a><a href="#how">How to steep</a><a href="#with-kamau">Steep with Kamau</a></nav>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="what">
+    <div>
+      <p class="kick">CRE&Aring;TIVE STEEPING</p>
+      <h1 id="what">What is CRE&Aring;TIVE STEEPING?</h1>
+      <p class="lead">An immersive and experiential in-venture: a hyper-connective journaling practice to, and for, the fierce creative nature within you. It is a ritual and a journey.</p>
+      <p>It joins the physical act of making tea with the metaphysical act of exploring the self. Through Seven Steeps, you sit with your essence, your experience, your aspirations, your perception of yourself, your challenges, your voice, and the gifts that are yours alone. You reflect, you write, and you speak an invocation. What rises is the mythic narrative of your genius.</p>
+      <p>Creative Steeping is this simple: make a cup of tea, enjoy your time with yourself, and savor your flavor.</p>
+      <p class="ask">Where do you find your self?</p>
+    </div>
+    <img src="/opensteeps/eight-teas.jpg" width="1200" height="900" alt="A white cup of tea before a night window, with eight strands of steam rising as one, one for each day of Open Steeps.">
+  </section>
+
+  <div class="open">
+    <p>The live week of Open Steeps is complete. The Steeping Room is open every day: all eight days of the guided practice, in any order, at any hour.</p>
+    <div class="acts">
+      <a class="btn go" href="/steep">Enter The Steeping Room</a>
+      <a class="btn" href="/opensteeps/reflect">Share what stayed</a>
+    </div>
+  </div>
+
+  <section class="part" id="science" aria-labelledby="h-science">
+    <div><p class="kick">Innerversal health</p><h2 id="h-science">The science of steeping</h2></div>
+    <div>
+      <p class="lead">Steeping is how a human being tends the universe within. You warm the water, and you slow down. You wait for the leaf, and the question you set down has room to return. You write, and what you felt becomes something you can see.</p>
+      <p>Each of these moments has been studied on its own, and Creative Steeping is where they meet. Tea carries L-theanine, an amino acid that, at the amount in a few cups, raised the brain&rsquo;s alpha rhythm: a mind at ease and still awake. Setting a problem aside helped many people solve it, most of all the open-ended ones. Writing about inner experience brought small, real gains in health and wellbeing. A short ritual before a challenge left people calmer and more able.</p>
+      <p>We call this innerversal health: care for the world inside you, one cup at a time. It walks beside the care of doctors, therapists, and the people who love you.</p>
+      <div class="sources">
+        <b>Studies</b>
+        <ul>
+          <li><span class="mark" aria-hidden="true">&#9671;</span><span class="sr">Study:</span><i>L-theanine, a natural constituent in tea, and its effect on mental state</i> (Nobre, Rao and Owen, 2008)</li>
+          <li><span class="mark" aria-hidden="true">&#9671;</span><span class="sr">Study:</span><i>Does incubation enhance problem solving? A meta-analytic review</i> (Sio and Ormerod, 2009)</li>
+          <li><span class="mark" aria-hidden="true">&#9671;</span><span class="sr">Study:</span><i>Experimental disclosure and its moderators: a meta-analysis</i> (Frattaroli, 2006)</li>
+          <li><span class="mark" aria-hidden="true">&#9671;</span><span class="sr">Study:</span><i>Don&rsquo;t stop believing: rituals improve performance by decreasing anxiety</i> (Brooks and colleagues, 2016)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="h-steam">
+    <div><p class="kick">The origin</p><h2 id="h-steam">From steam to practice</h2></div>
+    <div>
+      <!-- Kamau's words -->
+      <p class="kzA">A carrier wave is a steady signal that brings a message from one place to another :: seen through the movement of steam. CRE&Aring;TIVE STEEPING began with looking at steam&rsquo;s etheric form in motion: something warm and nourishing, becoming visible to the senses. Form gives way to shape, and the practice of steeping encourages your shape to take form.</p>
+    </div>
+  </section>
+
+  <section class="part" id="how" aria-labelledby="h-how">
+    <div><p class="kick">From the Workbook, the course book</p><h2 id="h-how">How to steep</h2></div>
+    <div>
+      <ol class="steps">
+        <li>Sit and sip with each Reflection.</li>
+        <li>Wonder and wander into each Interaction with your journal.</li>
+        <li>Introspect and connect with each Invocation, to be with your imagination.</li>
+        <li>Exercise your inalienable right to express your full and free self.</li>
+      </ol>
+      <p class="fine" style="margin-top:18px">A Reflection is a reading to sit with, an Interaction is a prompt for your journal, and an Invocation is words you speak aloud.</p>
+      <p style="margin-top:22px">Drink your tea. Enjoy your time with yourself. Savor your flavor.</p>
+      <div class="acts" style="margin-top:8px"><a class="btn go" href="/steep">Begin in The Steeping Room</a></div>
+    </div>
+  </section>
+
+  <section class="part" id="with-kamau" aria-labelledby="h-kamau">
+    <div><p class="kick">Time with Kamau</p><h2 id="h-kamau">Steep with Kamau</h2></div>
+    <div>
+      <div class="offers">
+        <article class="offer">
+          <h3>Steeping Session</h3>
+          <p class="meta">1 session :: 45 minutes</p>
+          <p class="price">$200</p>
+          <p>Tea time with Kamau, one question to steep upon, and a listening space for your inner voice.</p>
+          <a class="btn go" href="https://www.getpolychart.com/thealienschool/p/gYE4s61QiQZoCzX3RNLi" target="_blank" rel="noopener">Book a session<span class="sr"> (opens Polychart)</span></a>
+        </article>
+        <article class="offer">
+          <h3>Guided Course Introduction</h3>
+          <p class="meta">1 session :: 90 minutes</p>
+          <p class="price">$250</p>
+          <p>Meet the practice and begin your own course through Kamau&rsquo;s full introduction to the course and practice.</p>
+          <a class="btn go" href="https://www.getpolychart.com/thealienschool/p/uA3K0ZdGF9SlkNoLOBKa" target="_blank" rel="noopener">Book the introduction<span class="sr"> (opens Polychart)</span></a>
+        </article>
+        <article class="offer">
+          <h3>Full Course</h3>
+          <p class="meta">9 sessions :: 75 minutes each</p>
+          <p class="price">$800.51<small>$88.95 a session</small></p>
+          <p>Nine sessions. An introduction and an integration session bookending the Seven Steeps of Creative Steeping, from the first cup through to the way forward.</p>
+          <a class="btn go" href="https://www.getpolychart.com/thealienschool/p/9AUHRS3e37ng6KpZYj6P" target="_blank" rel="noopener">Take the full course<span class="sr"> (opens Polychart)</span></a>
+        </article>
+      </div>
+      <p class="fine">Your booking, payment and course materials live together in Polychart. Please give 48 hours&rsquo; notice to cancel; a later cancellation counts as a session.</p>
+      <p class="fine">Bringing Creative Steeping to a campus, cafe, residency or wellness property? <a href="https://calendly.com/bethecandle/1-1-w-kza" target="_blank" rel="noopener">Book a conversation with Kamau</a>.</p>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="h-onward">
+    <div><p class="kick">Onward</p><h2 id="h-onward">Keep steeping</h2></div>
+    <div class="onward">
+      <a href="https://tlp.beehiiv.com" target="_blank" rel="noopener"><b>The Listener&rsquo;s Path</b><span>Kamau&rsquo;s writing, by email.</span></a>
+      <a href="https://www.instagram.com/creativesteeping/" target="_blank" rel="noopener"><b>@creativesteeping</b><span>The practice, on Instagram.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>&Aring; Discovery Worth Steeping In. Happy Steeping. :: <a href="https://creativesteeping.com">creativesteeping.com</a> :: THE &Aring;LïEN SC&otilde;&Ouml;L for Creative Thinking</p>
+</footer>
 </body>
 </html>

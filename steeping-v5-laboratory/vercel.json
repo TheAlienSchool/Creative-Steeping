@@ -1,10 +1,81 @@
 {
   "rewrites": [
-    { "source": "/opensteeps", "destination": "/opensteeps/index.html" },
-    { "source": "/opensteeps/:channel", "destination": "/opensteeps/index.html" },
-    { "source": "/afterlight", "destination": "/afterlight.html" },
-    { "source": "/steep", "destination": "/steep/index.html" },
-    { "source": "/steep/pause", "destination": "/steep/index.html" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/opensteeps",
+      "destination": "/opensteeps/index.html"
+    },
+    {
+      "source": "/opensteeps/reflect",
+      "destination": "/opensteeps/reflect/index.html"
+    },
+    {
+      "source": "/opensteeps/:channel",
+      "destination": "/opensteeps/index.html"
+    },
+    {
+      "source": "/afterlight",
+      "destination": "/afterlight.html"
+    },
+    {
+      "source": "/steep",
+      "destination": "/steep/index.html"
+    },
+    {
+      "source": "/steep/pause",
+      "destination": "/steep/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/with-kamau",
+      "destination": "/opensteeps#with-kamau",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/opensteeps/reflect(.*)",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/steep",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
+      "source": "/steep/(.*)",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
+      "source": "/opensteeps/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
   ]
 }

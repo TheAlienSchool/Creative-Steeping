@@ -143,6 +143,14 @@ The code speaks the visitor's language too, so anyone reading it, including a fu
 | **The Tide Line** | On a phone, the small button marked Sound at the bottom right; the Tide Line is its name in the code and the plan, not on screen. Press it for the sound and pause controls; it steps aside while you scroll. | Phones |
 | **Open Steeps** | Scheduled days when a reading and a writing pad open for everyone, with a live session at 12:30 pm Eastern. | creativesteeping.com/opensteeps |
 | **The Steeping Room** | The page for each Open Steeps day: the reading, a writing pad, and a shared cup that fills as everyone in the room writes (only key presses are counted, never words). | creativesteeping.com/steep |
+| **Innerversal health** | Care for the world inside you, one cup at a time: slowing down, setting a question aside, writing what you feel. It walks beside the care of doctors and therapists, never in place of it. | The instruction manual (/opensteeps) |
+| **The Listener's Path** | Kamau's writing, sent by email. | tlp.beehiiv.com, the manual, the survey |
+| **Your Shape in Steam** | The picture the survey gives back when you send it: a cup with one strand of steam for each day you joined, in that day's tea color. It holds no words. | creativesteeping.com/opensteeps/reflect |
+| **The Workbook** | The course book of Creative Steeping as a PDF: the Seven Steeps, with each Reflection, Interaction and Invocation. | The December 2026 update email, the manual (/opensteeps) |
+| **Still mode** | A switch that holds the steam still. It follows your device's motion setting until you choose. | The survey |
+| **Reflection, Interaction, Invocation** | The three parts of each day in the Workbook: a reading to sit with, a prompt for your journal, and words you speak aloud. | The Workbook, the manual |
+| **Steep with Kamau** | Booked time with Kamau: a 45 minute session, a 90 minute introduction, or nine 75 minute sessions. | The manual, creativesteeping.com/with-kamau |
+| **Research and enhancement ledger** | The private record where survey answers go and Kamau reads them: one database table and one Sheet tab, shared with nobody. | The survey, the Open Steeps Sheet |
 
 ---
 

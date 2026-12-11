@@ -49,6 +49,11 @@ const ROOM = {
   ATTENDANCE: 'Attendance',
   COL_CODE: 'Steeper code',
   COL_SENT: 'Room link sent',
+  // the update after the live week (December 2026): Room, Workbook, survey
+  REFLECT_URL: 'https://creativesteeping.com/opensteeps/reflect',
+  ART_URL: 'https://creativesteeping.com/opensteeps/eight-teas.jpg',
+  COL_UPDATE: 'Update sent',
+  LEDGER: 'Research and Enhancement Ledger',
   DAYS: [
     ['Thu, Dec 3', '2026-12-03', '01', 'Essence of My Being'],
     ['Fri, Dec 4', '2026-12-04', '02', 'Mosaic of Experience'],
@@ -87,6 +92,7 @@ function syncSteepingRoom() {
     if (P.getProperty('ROOM_AUTO_SEND') === 'on') sendPending_(false);
     if (P.getProperty('ROOM_REMINDERS') !== 'off') { try { sendHourReminders_(false); } catch (e) { console.warn('Reminders held :: ' + e.message); } }
     try { refreshAttendance(); } catch (e) { console.warn('Attendance held :: ' + e.message); }
+    try { refreshReflections(); } catch (e) { console.warn('Ledger held :: ' + e.message); }
   } finally { lock.releaseLock(); }
 }
 
@@ -261,7 +267,7 @@ function refreshAttendance() {
   const head = ['Steeper', 'Days steeped', ...ROOM.DAYS.map(d => `Day ${d[2]} :: ${d[0]}`), 'Last seen in the room'];
   sh.clearContents();
   sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
-  if (out.length) sh.getRange(2, 1, out.length, head.length).setValues(out);
+  if (out.length) { out.forEach(row => { row[0] = plain_(row[0]); }); sh.getRange(2, 1, out.length, head.length).setValues(out); }
   sh.getRange(out.length + 3, 1).setValue(`Updated ${Utilities.formatDate(new Date(), 'America/New_York', 'EEE MMM d, h:mm a')} ET :: "chosen" marks a registered day without a room visit :: minutes and the deepest infusion come from the room`);
   sh.setFrozenRows(1);
 }
@@ -325,7 +331,13 @@ function sheet_() {
   return sh;
 }
 
-function headers_(sh) { return sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(h => String(h).trim()); }
+// a heading the sheet stores as a date reads as "Thu Dec 03 2026 ..." to a script; label_ gives back the "Thu, Dec 3" the sheet shows
+function label_(h) {
+  if (h instanceof Date) return Utilities.formatDate(h, SpreadsheetApp.getActive().getSpreadsheetTimeZone(), 'EEE, MMM d');
+  return String(h).trim();
+}
+
+function headers_(sh) { return sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(label_); }
 
 function colIndex_(sh, name) { const i = headers_(sh).indexOf(name); return i < 0 ? 0 : i + 1; }
 
@@ -337,9 +349,10 @@ function ensureColumn_(sh, name) {
 }
 
 function readRows_() {
-  const sh = sheet_(), values = sh.getDataRange().getValues(), H = values[0].map(h => String(h).trim());
+  const sh = sheet_(), values = sh.getDataRange().getValues(), H = values[0].map(label_);
+  if (!ROOM.DAYS.some(d => H.includes(d[0]))) console.warn('No day columns matched ' + ROOM.DAYS.map(d => d[0]).join(' | ') + ' :: chosen days, reminders and attendance marks will be empty.');
   const at = name => H.indexOf(name);
-  const iName = at('Name'), iEmail = at('Email'), iCode = at(ROOM.COL_CODE), iSent = at(ROOM.COL_SENT), iRem = at(ROOM.COL_REMIND);
+  const iName = at('Name'), iEmail = at('Email'), iCode = at(ROOM.COL_CODE), iSent = at(ROOM.COL_SENT), iRem = at(ROOM.COL_REMIND), iUpd = at(ROOM.COL_UPDATE);
   const truthy = v => v === true || (v !== false && String(v).trim() !== '' && !/^(false|no|0)$/i.test(String(v).trim()));
   return values.slice(1).map((v, k) => ({
     row: k + 2,
@@ -348,6 +361,7 @@ function readRows_() {
     code: iCode >= 0 ? String(v[iCode]).trim() : '',
     sent: iSent >= 0 ? v[iSent] : '',
     remind: iRem >= 0 ? String(v[iRem] || '') : '',
+    update: iUpd >= 0 ? String(v[iUpd] || '') : '',
     days: ROOM.DAYS.map(d => d[0]).filter(label => at(label) >= 0 && truthy(v[at(label)])),
   })).filter(r => r.email);
 }
@@ -356,4 +370,162 @@ function serviceKey_() {
   const k = PropertiesService.getScriptProperties().getProperty('SUPABASE_SERVICE_KEY');
   if (!k) throw new Error('Add the Script Property SUPABASE_SERVICE_KEY first (Project Settings → Script Properties).');
   return k.trim();
+}
+
+
+/* ------------------------------------------------------------------ the update after the live week :: Room, Workbook, survey */
+/*
+ * Before sending
+ *   1. Upload the email-size Workbook to Drive and add its file id as the Script Property WORKBOOK_FILE_ID.
+ *   2. Run sendUpdatePreview(). One email arrives in your own inbox, built from the first registration.
+ *   3. When you have said yes, run sendUpdateNow(). It sends to up to ten Steepers each run, one email per
+ *      steeper code, and marks "Update sent". Run it again for the next ten; it never sends twice to one code.
+ */
+
+function sendUpdatePreview() {
+  const r = readRows_().find(x => x.code);
+  if (!r) throw new Error('Run setupSteepingRoom() first, so codes exist.');
+  const me = Session.getEffectiveUser().getEmail(), parts = updateParts_();
+  const m = buildUpdate_(r);
+  MailApp.sendEmail({ to: me, subject: '[Preview] ' + m.subject, htmlBody: m.html, body: m.text, name: ROOM.FROM_NAME,
+    inlineImages: { art: parts.art }, attachments: parts.workbook ? [parts.workbook] : [] });
+  console.log(`Preview sent to ${me}, built from ${r.name}'s registration.${parts.workbook ? '' : ' No Workbook attached: add WORKBOOK_FILE_ID first.'}`);
+}
+
+function sendUpdateNow(limit) {
+  limit = limit || 10;
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const parts = updateParts_();
+    if (!parts.workbook) throw new Error('Add the Script Property WORKBOOK_FILE_ID (the email-size Workbook) before sending.');
+    const sh = sheet_(), col = ensureColumn_(sh, ROOM.COL_UPDATE);
+    const rows = readRows_(), done = new Set(rows.filter(r => r.code && r.update).map(r => r.code));
+    let n = 0, held = 0;
+    for (const r of rows) {
+      if (n >= limit) break;
+      if (!r.code || !r.email || r.update) continue;
+      if (done.has(r.code)) { sh.getRange(r.row, col).setValue('Same steeper as an earlier row'); continue; }
+      if (MailApp.getRemainingDailyQuota() < 2) { console.warn('Daily email quota reached; run again tomorrow.'); break; }
+      const row = () => rowOfCode_(sh, r.code) || r.row;        // found again by code before each write, in case the sheet was sorted
+      sh.getRange(row(), col).setValue('sending'); SpreadsheetApp.flush();   // marked first, so a stopped run never sends twice
+      try {
+        const m = buildUpdate_(r);
+        MailApp.sendEmail({ to: r.email, subject: m.subject, htmlBody: m.html, body: m.text, name: ROOM.FROM_NAME,
+          inlineImages: { art: parts.art }, attachments: [parts.workbook] });
+      } catch (e) { sh.getRange(row(), col).setValue(''); held++; console.warn(`Held :: ${r.name} :: ${e.message}`); continue; }
+      // sent: from here on the row is never cleared; if this write fails it stays "sending" and is never sent again
+      done.add(r.code); n++;
+      try { sh.getRange(row(), col).setValue(new Date()); } catch (e) { console.warn(`Sent to ${r.name}, date not written :: ${e.message}`); }
+    }
+    const left = readRows_().filter(r => r.code && r.email && !r.update).length;
+    console.log(`${n} updates sent :: ${held} held :: ${left} rows still to send. A row marked "sending" stopped mid-run: check that inbox before clearing it.`);
+  } finally { lock.releaseLock(); }
+}
+
+function updateParts_() {
+  const res = UrlFetchApp.fetch(ROOM.ART_URL, { muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) throw new Error('The email picture did not load from ' + ROOM.ART_URL);
+  const art = res.getBlob().setName('eight-teas.jpg');
+  const id = PropertiesService.getScriptProperties().getProperty('WORKBOOK_FILE_ID');
+  let workbook = null;
+  if (id) {
+    workbook = DriveApp.getFileById(id.trim()).getBlob().setName('CREATIVE STEEPING_The Workbook.pdf');
+    if (workbook.getBytes().length > 8 * 1024 * 1024) throw new Error('The Workbook is over 8 MB. Use the email-size copy.');
+  }
+  return { art, workbook };
+}
+
+function buildUpdate_(r) {
+  const room = `${ROOM.ROOM_URL}?s=${encodeURIComponent(r.code)}`;
+  const reflect = `${ROOM.REFLECT_URL}?s=${encodeURIComponent(r.code)}`;
+  const first = String(r.name || '').trim().split(/\s+/)[0] || 'Steeper';
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const subject = 'The Steeping Room remains available, and a gift for you';
+  // Kamau's words are kept exactly as he wrote them
+  const L = {
+    thanks: 'Thank you for choosing to steep into 2027 with us. Even if you missed our sessions, your intentionality is valued and The Steeping Room remains available for your experience.',
+    days: 'All eight days of the guided practice are there, in any order, at any hour.',
+    gift: 'It is attached, a gift to carry the practice forward.',
+    stayed: 'Five minutes of reflection of the value and challenges of your experience provide great insights for the many steepers to come into this practice. This link is connected to your registration and will point you directly to the survey.',
+    share: 'I thank you for being willing to share.',
+  };
+  const text = [
+    `Hi ${first},`, '',
+    L.thanks, '',
+    L.days, `Enter The Steeping Room :: ${room}`, '',
+    'The Workbook is yours. ' + L.gift, '',
+    'What stayed with you? ' + L.stayed, `Share what stayed :: ${reflect}`, '',
+    L.share, '',
+    'The Steeping Room is open.', 'Å Discovery Worth Steeping In.', 'Happy Steeping.', 'KzA',
+  ].join('\n');
+  const btn = (href, label) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 8px"><tr><td bgcolor="#8E4229" style="border-radius:999px"><a href="${href}" style="display:inline-block;padding:14px 26px;font:600 16px Arial,sans-serif;color:#F7F6F2;text-decoration:none;border-radius:999px">${label}</a></td></tr></table>
+  <p style="margin:0 0 26px;font-size:14px;line-height:1.5;color:#3A3A3C">Or open: <a href="${href}" style="color:#8E4229;word-break:break-all">${esc(href)}</a></p>`;
+  const P = s => `<p style="margin:0 0 18px;font-size:18px;line-height:1.6;color:#0B0B0B">${s}</p>`;
+  const html = `<!DOCTYPE html><html lang="en"><head><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"></head>
+<body style="margin:0;padding:0;background:#ECEBE6">
+<div style="background:#ECEBE6;padding:28px 12px;font-family:'Atkinson Hyperlegible',Verdana,Arial,sans-serif;color:#0B0B0B">
+ <div style="max-width:600px;margin:0 auto;background:#F7F6F2;border:1px solid #C9C7C0;border-radius:14px;overflow:hidden">
+  <img src="cid:art" width="600" height="450" alt="Eight Teas, One Steam" style="display:block;width:100%;max-width:600px;height:auto;border:0;background:#ECEBE6">
+  <div style="padding:30px 30px 34px">
+   <p style="margin:0 0 20px;font:600 12px/1.4 Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#8E4229">CRE&Aring;TIVE STEEPING :: Open Steeps</p>
+   ${P(`Hi ${esc(first)},`)}
+   ${P(esc(L.thanks))}
+   ${P(esc(L.days))}
+   ${btn(room, 'Enter The Steeping Room')}
+   ${P(`<b>The Workbook is yours.</b> ${esc(L.gift)}`)}
+   ${P(`<b>What stayed with you?</b> ${esc(L.stayed)}`)}
+   ${btn(reflect, 'Share what stayed')}
+   ${P(esc(L.share))}
+   <p style="margin:26px 0 0;font-size:18px;line-height:1.6">The Steeping Room is open.<br>&Aring; Discovery Worth Steeping In.<br>Happy Steeping.<br>KzA</p>
+   <p style="margin:26px 0 0;font-size:13px;line-height:1.5;color:#3A3A3C">These links are yours alone; they connect to your registration.</p>
+  </div>
+ </div>
+</div></body></html>`;
+  return { subject, text, html };
+}
+
+/* ------------------------------------------------------------------ the ledger tab :: survey answers, as plain text */
+
+function refreshReflections() {
+  const key = serviceKey_(), headers = { apikey: key };
+  if (/^eyJ/.test(key)) headers.Authorization = 'Bearer ' + key;
+  const res = UrlFetchApp.fetch(ROOM.SUPABASE_URL + '/rest/v1/reflections?select=*&order=updated_at.desc', { headers, muteHttpExceptions: true });
+  if (res.getResponseCode() === 404) return;                     // the reflections table is not applied yet
+  if (res.getResponseCode() !== 200) throw new Error(`Supabase ${res.getResponseCode()}`);
+  const rows = JSON.parse(res.getContentText());
+  const names = {}; readRows_().forEach(r => { if (r.code && !names[r.code]) names[r.code] = r.name; });
+  const STEEPED = { live: 'Live on Google Meet', room: 'On my own in The Steeping Room', both: 'Both live and via The Steeping Room', full: 'Registered, days were full' };
+  const AHEAD = { 'open-steeps': 'Another Open Steeps series', 'listeners-path': "Insights from The Listener's Path", kamau: 'Time and guidance with Kamau', room: 'Journeying with The Steeping Room' };
+  const QUOTE = { private: 'Keep private', unnamed: 'Quote without name', named: 'Quote with name' };
+  const tz = 'America/New_York', when = s => Utilities.formatDate(new Date(s), tz, 'yyyy-MM-dd HH:mm');
+  const head = ['Received', 'From', 'How they steeped', 'Days', 'What they learned', 'Qualities that stayed', 'Helped and stood in the way', 'What can improve', 'Looking forward to', 'Would share', 'What makes this so', 'May quote'];
+  const out = rows.map(x => [
+    when(x.updated_at),
+    x.code ? (names[x.code] || 'Registered Steeper') : (x.signature ? x.signature + ' (signed)' : 'Unnamed'),
+    STEEPED[x.steeped] || '', (x.days || []).map(d => 'Day ' + d).join(', '),
+    x.learned, x.qualities, x.arrival, x.improve,
+    (x.ahead || []).map(a => AHEAD[a] || a).join(', '),
+    { yes: 'Yes', perhaps: 'Perhaps', 'not-yet': 'Not yet' }[x.share] || '', x.share_why, QUOTE[x.quote] || '',
+  ].map(plain_));
+  const ss = SpreadsheetApp.getActive();
+  const sh = ss.getSheetByName(ROOM.LEDGER) || ss.insertSheet(ROOM.LEDGER);
+  sh.clearContents();
+  sh.getRange(1, 1, Math.max(2, out.length + 3), head.length).setNumberFormat('@');   // plain text: nothing typed can run as a formula
+  sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+  if (out.length) sh.getRange(2, 1, out.length, head.length).setValues(out).setWrap(true).setVerticalAlignment('top');
+  sh.getRange(out.length + 3, 1).setValue(`Updated ${Utilities.formatDate(new Date(), tz, 'EEE MMM d, h:mm a')} ET :: one row per registration (latest answers) and one per unnamed answer :: removal on request: see the end of supabase/migrations/20261211_open_steeps_reflections.sql`);
+  sh.setFrozenRows(1);
+}
+
+function rowOfCode_(sh, code) {
+  const c = colIndex_(sh, ROOM.COL_CODE); if (!c) return 0;
+  const vals = sh.getRange(2, c, Math.max(1, sh.getLastRow() - 1), 1).getValues();
+  const i = vals.findIndex(v => String(v[0]) === code);
+  return i >= 0 ? i + 2 : 0;
+}
+
+// a value that starts like a formula is kept as text
+function plain_(v) {
+  const s = v == null ? '' : String(v);
+  return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
 }

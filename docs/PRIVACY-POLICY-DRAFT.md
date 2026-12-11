@@ -54,6 +54,8 @@ We do not receive any of this. Clearing your browser's storage for creativesteep
 
 **Open Steeps registration.** When you register for Open Steeps, your name and email are kept in a Google Sheet so we can send your room link and a reminder before each steep. We keep a scrambled form of your address, not the address itself, in our database. [Registrations are deleted one year after the run.]
 
+**The Open Steeps survey.** If you answer the survey at creativesteeping.com/opensteeps/reflect, your answers go to our private research and enhancement ledger: a table in our database and a tab in the Open Steeps Google Sheet, where Kamau reads them. If you came by your emailed link and choose "Me", your answers are joined to your registration; choose "unnamed" and the link is never sent. You choose whether Kamau may quote you, and with or without your name. Until you press Send, your answers stay on your device. Write to thoughts@thealienschool.com and we remove them. [Survey answers are kept for one year after the run, unless you agreed to be quoted.]
+
 **Applying to a cohort.** When you apply to a cohort, your email and your written answer are saved and copied to a Google Sheet so we can read and reply to them.
 
 **Payments.** Payment happens on Stripe's secure page. Stripe receives your card and billing details; we never see them. We keep only the membership you chose.
@@ -87,6 +89,7 @@ We do not run advertising, tracking pixels or third-party analytics, and we neve
 | A letter's words | Until the letter is sent; Gmail's sent copy, at most 31 days |
 | Your place in the Line | Until you are seated or leave |
 | Open Steeps registration | [One year after the run] |
+| Open Steeps survey answers | [One year after the run; quoted lines as long as they are quoted] |
 | Records of sent mail | Scrambled addresses only |
 
 ### Your choices
