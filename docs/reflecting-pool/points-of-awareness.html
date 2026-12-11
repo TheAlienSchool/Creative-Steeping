@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Points of Awareness: the Reflecting Pool</title>
+<!--
+  A working study of the Reflecting Pool's currency. Standalone: no network requests, no libraries, not part of the live site.
+  One point = one thing noticed and recognized in the action of learning. The count is the number; hexagonal rings are the shape.
+  Ring r holds 6r mirrors, so it is full at 3r(r+1): 6, 18, 36, 60, 90, and on.
+  ?preview=40 shows a mirrorball of 40 sample mirrors and saves nothing.
+-->
+<style>
+:root{--pool:#0A0F12;--water:#101A1F;--light:#F7F6F2;--silver:#B9B7B1;--line:#2A3A42;--gold:#D9B45A;--go:#F7F6F2;--goink:#0A0F12}
+@media (prefers-color-scheme:light){:root{--pool:#F4F2EC;--water:#FFFFFF;--light:#14191C;--silver:#535853;--line:#D3CFC4;--gold:#8A6A1F;--go:#14191C;--goink:#F7F6F2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pool);color:var(--light);font:17px/1.55 "DM Sans","Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:32px 18px 64px}
+.kick{margin:0;color:var(--silver);font-size:.78rem;letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:600;line-height:1.15;margin:.25em 0 .3em}
+h2{font-size:1.15rem;font-weight:600;margin:0 0 .5em}
+.lead{font-size:clamp(1.05rem,2.4vw,1.3rem);max-width:60ch;margin:.2em 0 .6em}
+.quiet{color:var(--silver);max-width:68ch;margin:.4em 0}
+.small{font-size:.9rem}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:26px}
+@media (max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--water);border:1px solid var(--line);border-radius:20px;padding:20px}
+.ball{padding:14px;text-align:center}
+.ball svg{display:block;width:100%;height:auto;max-height:62vh;margin:0 auto;touch-action:manipulation}
+.count{margin:6px 0 0;font-size:2rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.shape{margin:2px 0 6px;color:var(--silver);font-size:.95rem}
+label{display:block;margin:12px 0 6px;font-weight:600}
+textarea{display:block;width:100%;min-height:76px;resize:vertical;font:inherit;color:var(--light);background:var(--pool);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+fieldset{border:0;margin:14px 0 0;padding:0}
+legend{padding:0;margin-bottom:6px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{margin:0;font-weight:400}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;cursor:pointer}
+.chips input:checked+span{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.chips input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+button,.filebtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;font:inherit;color:var(--light);background:transparent;border:1px solid var(--line);border-radius:999px;cursor:pointer}
+button:hover,.filebtn:hover{border-color:var(--silver)}
+button.go{background:var(--go);color:var(--goink);border-color:var(--go);font-weight:600}
+button[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.say{min-height:1.5em;margin:10px 0 0;color:var(--silver)}
+.answer{margin-top:14px;padding:14px 16px;border-left:2px solid var(--gold);border-radius:0 12px 12px 0;background:var(--pool)}
+.answer p{margin:.2em 0}
+.hex{stroke:var(--water);stroke-width:2.4;stroke-linejoin:round}
+.lit{cursor:pointer;outline:none}
+.lit:hover .hex{stroke:var(--silver)}
+.lit:focus-visible .hex{stroke:var(--gold);stroke-width:5}
+.open{fill:none;stroke:var(--line);stroke-width:2}
+.self{fill:none;stroke:var(--silver);stroke-width:2;stroke-dasharray:3 6}
+.seam{fill:none;stroke:var(--gold);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.glint{pointer-events:none;fill:#fff;opacity:0;animation:glint 9s ease-in-out infinite}
+.new{animation:land .9s cubic-bezier(.2,.8,.2,1) both;transform-box:fill-box;transform-origin:center}
+@keyframes glint{0%,86%,100%{opacity:0}92%{opacity:.5}}
+@keyframes land{from{opacity:0;transform:scale(1.8)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+ol.list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+ol.list button{width:100%;justify-content:flex-start;text-align:left;border-radius:14px;padding:12px 16px;line-height:1.45}
+dialog{width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;color:var(--light);background:var(--water);border:1px solid var(--line);border-radius:20px;padding:22px}
+dialog::backdrop{background:rgba(4,8,10,.72)}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.check input{width:22px;height:22px;margin-top:2px;flex:none}
+footer{margin-top:34px;border-top:1px solid var(--line);padding-top:16px}
+a{color:inherit}
+.hide{display:none!important}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media print{
+  body{background:#fff;color:#000}
+  .grid,.row,footer .row,dialog,.noprint{display:none!important}
+  #listwrap{display:block!important}
+  ol.list button{border:0;border-bottom:1px solid #bbb;border-radius:0;color:#000}
+}
+</style>
+</head>
+<body>
+<main>
+  <p class="kick">The Reflecting Pool :: a working study</p>
+  <h1>Points of Awareness</h1>
+  <p class="lead">A point is as simple as one point. It is yours to collect: a reflectable collectable earned at your own pace, and your currency only clears with your cache.</p>
+  <p class="quiet small noprint">Your points are kept in this browser, on this device, and nothing is sent anywhere. Clearing this site’s data clears them. Some browsers also clear it on their own after a quiet stretch, so keep a copy now and then.</p>
+  <p class="say" id="warn" role="alert"></p>
+
+  <div class="grid">
+    <section class="panel ball" aria-labelledby="ballh">
+      <h2 class="sr" id="ballh">Your mirrorball</h2>
+      <div id="stage"></div>
+      <p class="count" id="count">0 points</p>
+      <p class="shape" id="shape"></p>
+      <p class="quiet small noprint" id="keys">Choose a mirror to look again. On a keyboard, the arrow keys move from mirror to mirror.</p>
+    </section>
+
+    <form class="panel" id="form">
+      <h2>Collect a point</h2>
+      <label for="noticed">I noticed</label>
+      <textarea id="noticed" maxlength="600"></textarea>
+      <label for="did">and I</label>
+      <textarea id="did" maxlength="600"></textarea>
+      <fieldset>
+        <legend>One question back, if you like</legend>
+        <div class="chips">
+          <label><input type="radio" name="movement" value="" checked><span>No question</span></label>
+          <label><input type="radio" name="movement" value="reflect"><span>Reflect</span></label>
+          <label><input type="radio" name="movement" value="reorient"><span>Re-orient</span></label>
+          <label><input type="radio" name="movement" value="reimagine"><span>Reimagine</span></label>
+        </div>
+      </fieldset>
+      <div class="row">
+        <button type="submit" class="go">Collect</button>
+        <button type="button" id="sound" aria-pressed="false">Sound off</button>
+      </div>
+      <p class="say" id="say" role="status"></p>
+      <div class="answer hide" id="answer"></div>
+    </form>
+  </div>
+
+  <div class="row">
+    <button type="button" id="listbtn" aria-expanded="false" aria-controls="listwrap">Read as a list</button>
+    <button type="button" id="keep">Keep a copy</button>
+    <button type="button" id="bring">Bring back a copy</button>
+    <input type="file" id="file" accept="application/json,.json" class="hide" aria-label="Choose a saved copy">
+    <button type="button" id="picture">Save a picture, without words</button>
+    <button type="button" id="forget">Forget this device</button>
+  </div>
+  <section id="listwrap" class="hide" aria-labelledby="listh">
+    <h2 id="listh" class="sr">Your points, newest first</h2>
+    <ol class="list" id="list"></ol>
+  </section>
+
+  <footer>
+    <p class="quiet small">If something heavy rises while you write, pause and reach for someone you trust or a counselor. In the United States and Canada you can call or text 988. In the United Kingdom and Ireland you can call 116 123. Anywhere else, <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a> lists free helplines by country. In immediate danger, call your local emergency number.</p>
+  </footer>
+
+  <dialog id="card" aria-labelledby="cardh">
+    <p class="kick" id="cardkick"></p>
+    <h2 id="cardh" tabindex="-1">Look again</h2>
+    <label for="cnoticed">I noticed</label>
+    <textarea id="cnoticed" maxlength="600"></textarea>
+    <label for="cdid">and I</label>
+    <textarea id="cdid" maxlength="600"></textarea>
+    <p class="quiet" id="cask"></p>
+    <label for="cagain">When I look again</label>
+    <textarea id="cagain" maxlength="1200"></textarea>
+    <label class="check"><input type="checkbox" id="cseam"><span>Draw a gold seam: this one mended something.</span></label>
+    <div class="row">
+      <button type="button" class="go" id="cclose">Done</button>
+      <button type="button" id="cremove">Remove this point</button>
+    </div>
+    <p class="say" id="csay" role="status"></p>
+  </dialog>
+</main>
+
+<script>
+"use strict";
+const KEY = 'reflecting-pool-points-v1', NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const PREVIEW = Math.min(2000, Math.max(0, parseInt(new URLSearchParams(location.search).get('preview'), 10) || 0));
+const QUESTIONS = {
+  reflect: ['Where did you feel it first?', 'What was there before you named it?', 'What did your body do?'],
+  reorient: ['How would someone standing beside you tell this?', 'What changes if you turn it a quarter of the way?', 'Who else was in the mirror?'],
+  reimagine: ['If it comes around again, then what will you do?', 'What small fold would you try next?', 'Who could you show?']
+};
+const REVIEW = ['What can I do now that I once could not?', 'Who was my teacher?', 'What can I now teach?'];
+const NAMES = { reflect: 'Reflect', reorient: 'Re-orient', reimagine: 'Reimagine' };
+
+/* ---------- the points: validated on the way in, shown only as text ---------- */
+const clip = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+const newId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function clean(p) {
+  if (!p || typeof p !== 'object') return null;
+  const o = {
+    id: /^[a-z0-9-]{2,40}$/i.test(p.id) ? p.id : newId(),
+    noticed: clip(p.noticed, 600), did: clip(p.did, 600), again: clip(p.again, 1200),
+    movement: Object.prototype.hasOwnProperty.call(NAMES, p.movement) ? p.movement : '', seam: p.seam === true,
+    on: /^\d{4}-\d{2}-\d{2}$/.test(p.on) ? p.on : ''
+  };
+  return (o.noticed.trim() || o.did.trim()) ? o : null;
+}
+const sample = n => Array.from({ length: n }, (_, i) => ({ id: 'sample' + i, noticed: 'a sample moment', did: 'tried one small thing', again: '', movement: '', seam: i % 11 === 4, on: '' }));
+let broken = false;
+function load() {
+  if (PREVIEW) return sample(PREVIEW);
+  try {
+    const raw = localStorage.getItem(KEY); if (!raw) return [];
+    const data = JSON.parse(raw);
+    return (Array.isArray(data.points) ? data.points : []).map(clean).filter(Boolean);
+  } catch (e) { broken = true; return []; }
+}
+let points = load();
+function store() {
+  if (PREVIEW) return true;
+  if (broken) return false;           /* never write over something we could not read */
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 1, points })); return true; }
+  catch (e) { warn('This browser is not keeping your points. Use Keep a copy before you close the page.'); return false; }
+}
+const warn = text => { $('warn').textContent = text; };
+
+/* ---------- the shape: a honeycomb that fills ring by ring around you ---------- */
+const DIRS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
+const full = r => 3 * r * (r + 1);
+const ringsFull = n => Math.floor((Math.sqrt(9 + 12 * n) - 3) / 6);
+function ringCells(k) {
+  const cells = []; let q = 0, r = -k;
+  DIRS.forEach(([dq, dr]) => { for (let i = 0; i < k; i++) { cells.push([q, r]); q += dq; r += dr; } });
+  return cells;
+}
+const SIZE = 40;
+const centre = ([q, r]) => [SIZE * Math.sqrt(3) * (q + r / 2), SIZE * 1.5 * r];
+const hexPoints = (x, y, s) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 180 * (60 * i - 90); return `${(x + s * Math.cos(a)).toFixed(1)},${(y + s * Math.sin(a)).toFixed(1)}`; }).join(' ');
+const el = (name, attrs, parent) => { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) / 4294967295; };
+const describe = (p, i) => `Point ${i + 1}. I noticed ${p.noticed.trim() || 'something'}, and I ${p.did.trim() || 'acted'}.${p.seam ? ' Gold seam.' : ''}`;
+
+let roving = 0;
+function draw(landed) {
+  const n = points.length;
+  const outer = Math.max(1, n === 0 ? 1 : ringsFull(n - 1) + 1);   /* the ring being filled, or just filled */
+  const span = Math.max(2, outer);
+  const R = SIZE * Math.sqrt(3) * (span + .72);
+  const svg = el('svg', { viewBox: `${-R} ${-R} ${2 * R} ${2 * R}`, role: 'group', 'aria-label': `Mirrorball with ${n} ${n === 1 ? 'mirror' : 'mirrors'}` });
+  el('polygon', { points: hexPoints(0, 0, SIZE - 3), class: 'self' }, svg);
+  el('circle', { cx: 0, cy: 0, r: 5, fill: 'currentColor' }, svg);
+  const cells = []; for (let k = 1; k <= outer; k++) cells.push(...ringCells(k));
+  cells.forEach((c, i) => {
+    const [x, y] = centre(c);
+    if (i >= n) { el('polygon', { points: hexPoints(x, y, SIZE - 3), class: 'open' }, svg); return; }
+    const p = points[i];
+    /* one light, high and to the left, as on a turning ball; each mirror keeps its own small difference */
+    const lum = Math.max(38, Math.min(88, 62 - 15 * (x + y) / R - 14 * Math.hypot(x, y) / R + (hash(p.id) - .5) * 22));
+    const g = el('g', { class: 'lit' + (p.id === landed ? ' new' : ''), tabindex: i === roving ? 0 : -1, role: 'button', 'data-i': i, 'aria-label': describe(p, i) }, svg);
+    el('polygon', { points: hexPoints(x, y, SIZE - 1.5), class: 'hex', fill: `hsl(198 ${10 + Math.round(hash(p.id + 'h') * 14)}% ${lum.toFixed(0)}%)` }, g);
+    el('polygon', { points: `${x - 24},${y - 12} ${x - 2},${y - 26} ${x - 12},${y + 8}`, fill: '#fff', opacity: .16, 'pointer-events': 'none' }, g);
+    if (p.seam) el('polyline', { points: `${x - 22},${y - 18} ${x - 5},${y - 2} ${x - 11},${y + 8} ${x + 9},${y + 12} ${x + 20},${y + 24}`, class: 'seam' }, g);
+    if (hash(p.id + 'g') > .86) el('polygon', { points: hexPoints(x, y, SIZE - 4), class: 'glint', style: `animation-delay:-${(hash(p.id + 'd') * 9).toFixed(1)}s` }, g);
+  });
+  $('stage').replaceChildren(svg);
+  $('count').textContent = `${n} ${n === 1 ? 'point' : 'points'}`;
+  const done = ringsFull(n);
+  $('shape').textContent = n === 0 ? 'Your first ring is open.' : done && full(done) === n ? `Ring ${done} is full.` : `Ring ${done + 1} is filling.`;
+  $('keys').classList.toggle('hide', n === 0);
+  if (!$('listwrap').classList.contains('hide')) drawList();
+}
+function drawList() {
+  $('list').replaceChildren(...points.map((p, i) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.dataset.i = i; b.textContent = describe(p, i) + (p.again.trim() ? ` Looking again: ${p.again.trim()}` : '');
+    li.appendChild(b); return li;
+  }).reverse());
+}
+
+/* ---------- sound: off until chosen; one more overtone for each full ring ---------- */
+let audio = null, soundOn = false;
+function chime() {
+  if (!soundOn) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    const t = audio.currentTime, partials = Math.min(8, ringsFull(points.length) + 1);
+    for (let h = 1; h <= partials; h++) {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = 196 * h;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.09 / (h * h * 0.35 + 0.65), t + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2 - h * 0.2);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 3.3);
+    }
+  } catch (e) { /* the page is complete without sound */ }
+}
+$('sound').onclick = () => { soundOn = !soundOn; $('sound').textContent = soundOn ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', soundOn); chime(); };
+
+/* ---------- collect ---------- */
+const today = () => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const lines = (box, list) => box.replaceChildren(...list.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const noticed = $('noticed').value.trim(), did = $('did').value.trim();
+  if (!noticed || !did) { $('say').textContent = 'A point has two halves: what you noticed, and what you did.'; (noticed ? $('did') : $('noticed')).focus(); return; }
+  const movement = document.querySelector('input[name="movement"]:checked').value;
+  const p = clean({ id: newId(), noticed, did, movement, on: today() });
+  points.push(p);
+  const kept = store();
+  roving = points.length - 1;
+  draw(p.id);
+  chime();
+  $('noticed').value = ''; $('did').value = '';
+  $('say').textContent = PREVIEW ? 'Collected in this preview. Nothing is saved.' : kept ? `Collected. You have ${points.length}.` : 'Collected for now. Keep a copy before you close the page.';
+  const out = [];
+  if (movement) { const q = QUESTIONS[movement]; out.push(q[(points.length - 1) % q.length], 'Choose your new mirror to answer, or simply carry the question.'); }
+  const done = ringsFull(points.length);
+  if (done && full(done) === points.length) out.push(`Ring ${done} is full. If you like, take the Practice Review:`, ...REVIEW);
+  lines($('answer'), out);
+  $('answer').classList.toggle('hide', !out.length);
+};
+
+/* ---------- look again ---------- */
+let openIndex = -1, armed = null;
+function openCard(i) {
+  const p = points[i]; if (!p) return;
+  openIndex = i; roving = i;
+  $('cardkick').textContent = [`Point ${i + 1}`, p.on, NAMES[p.movement]].filter(Boolean).join(' :: ');
+  $('cnoticed').value = p.noticed; $('cdid').value = p.did; $('cagain').value = p.again; $('cseam').checked = p.seam;
+  const q = QUESTIONS[p.movement]; $('cask').textContent = q ? q[i % q.length] : '';
+  $('csay').textContent = ''; disarm();
+  $('card').showModal(); $('cardh').focus();
+}
+function edit() {
+  const p = points[openIndex]; if (!p) return;
+  p.noticed = $('cnoticed').value; p.did = $('cdid').value; p.again = $('cagain').value; p.seam = $('cseam').checked;
+  $('csay').textContent = store() ? (PREVIEW ? 'This is a preview. Nothing is saved.' : 'Kept on this device.') : 'This browser did not keep the change.';
+}
+['cnoticed', 'cdid', 'cagain', 'cseam'].forEach(id => $(id).addEventListener('input', edit));
+function disarm() { clearTimeout(armed); armed = null; $('cremove').textContent = 'Remove this point'; }
+$('cremove').onclick = () => {
+  if (!armed) { $('cremove').textContent = 'Press again to remove'; $('csay').textContent = 'Press once more to remove this point. Only you can do this.'; armed = setTimeout(disarm, 4000); return; }
+  points.splice(openIndex, 1); openIndex = -1; disarm(); store(); $('card').close();
+};
+$('cclose').onclick = () => $('card').close();
+$('card').addEventListener('close', () => {
+  roving = Math.max(0, Math.min(roving, points.length - 1));
+  draw();
+  const back = $('stage').querySelector(`[data-i="${roving}"]`) || $('noticed');
+  back.focus({ preventScroll: true });
+});
+
+const stage = $('stage');
+stage.addEventListener('click', e => { const g = e.target.closest('[data-i]'); if (g) openCard(+g.dataset.i); });
+stage.addEventListener('keydown', e => {
+  const g = e.target.closest('[data-i]'); if (!g) return;
+  const i = +g.dataset.i;
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(i); return; }
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: -i, End: points.length - 1 - i }[e.key];
+  if (step === undefined) return;
+  e.preventDefault();
+  const to = stage.querySelector(`[data-i="${Math.max(0, Math.min(points.length - 1, i + step))}"]`);
+  g.setAttribute('tabindex', -1); to.setAttribute('tabindex', 0); to.focus(); roving = +to.dataset.i;
+});
+$('list').onclick = e => { const b = e.target.closest('[data-i]'); if (b) openCard(+b.dataset.i); };
+$('listbtn').onclick = () => {
+  const show = $('listwrap').classList.toggle('hide') === false;
+  $('listbtn').setAttribute('aria-expanded', show); $('listbtn').textContent = show ? 'Close the list' : 'Read as a list';
+  if (show) drawList();
+};
+
+/* ---------- keep, bring back, picture, forget ---------- */
+function save(name, blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$('keep').onclick = () => {
+  if (!points.length) { $('say').textContent = 'There is nothing to keep yet.'; return; }
+  save(`points-of-awareness-${today()}.json`, new Blob([JSON.stringify({ v: 1, points }, null, 2)], { type: 'application/json' }));
+  $('say').textContent = 'Your copy is in your downloads. It holds your words, so keep it somewhere that is yours.';
+};
+$('bring').onclick = () => $('file').click();
+function bringBack(text) {
+  const data = JSON.parse(text);
+  if (!data || data.v !== 1 || !Array.isArray(data.points)) throw new Error('shape');
+  const have = new Set(points.map(p => p.id));
+  const add = data.points.slice(0, 20000).map(clean).filter(p => p && !have.has(p.id) && have.add(p.id));
+  points = points.concat(add);
+  return add.length;
+}
+$('file').onchange = async () => {
+  const f = $('file').files[0]; $('file').value = ''; if (!f) return;
+  try {
+    if (f.size > 5e6) throw new Error('size');
+    const text = await f.text();
+    if (broken) { broken = false; warn(''); }
+    const added = bringBack(text);
+    const kept = store(); roving = 0; draw();
+    $('say').textContent = `Brought back ${added} ${added === 1 ? 'point' : 'points'}.${added ? '' : ' They were already here.'}${kept ? '' : ' This browser is not keeping them.'}`;
+  } catch (e) { $('say').textContent = 'That file is not a copy from this page. Nothing was changed.'; }
+};
+$('picture').onclick = () => {
+  const svg = stage.querySelector('svg').cloneNode(true);
+  const css = getComputedStyle(document.documentElement), v = name => css.getPropertyValue(name).trim();
+  svg.querySelectorAll('[tabindex],[aria-label],[role]').forEach(e => ['tabindex', 'aria-label', 'role'].forEach(a => e.removeAttribute(a)));
+  svg.querySelectorAll('.glint').forEach(e => e.remove());
+  const paint = (sel, attrs) => svg.querySelectorAll(sel).forEach(e => { for (const k in attrs) e.setAttribute(k, attrs[k]); });
+  paint('.hex', { stroke: v('--water'), 'stroke-width': 2.4 });
+  paint('.open', { fill: 'none', stroke: v('--line'), 'stroke-width': 2 });
+  paint('.self', { fill: 'none', stroke: v('--silver'), 'stroke-width': 2, 'stroke-dasharray': '3 6' });
+  paint('.seam', { fill: 'none', stroke: v('--gold'), 'stroke-width': 4.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+  paint('circle', { fill: v('--silver') });
+  svg.setAttribute('width', 1600); svg.setAttribute('height', 1600); svg.setAttribute('xmlns', NS);
+  const img = new Image(), url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = c.height = 1600;
+    const x = c.getContext('2d'); x.fillStyle = v('--water'); x.fillRect(0, 0, 1600, 1600); x.drawImage(img, 0, 0, 1600, 1600);
+    URL.revokeObjectURL(url);
+    c.toBlob(b => { save(`mirrorball-${today()}.png`, b); $('say').textContent = 'Your picture is in your downloads. It holds no words.'; });
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); $('say').textContent = 'This browser could not draw the picture.'; };
+  img.src = url;
+};
+let forgetting = null;
+$('forget').onclick = () => {
+  if (!forgetting) {
+    $('forget').textContent = 'Press again to forget';
+    $('say').textContent = 'Press once more to remove every point from this device. Keep a copy first if you want one.';
+    forgetting = setTimeout(() => { forgetting = null; $('forget').textContent = 'Forget this device'; }, 5000); return;
+  }
+  clearTimeout(forgetting); forgetting = null; $('forget').textContent = 'Forget this device';
+  points = []; broken = false; roving = 0;
+  try { if (!PREVIEW) localStorage.removeItem(KEY); } catch (e) {}
+  warn(''); $('answer').classList.add('hide'); draw(); $('say').textContent = 'This device has forgotten your points.';
+};
+
+addEventListener('storage', e => { if (e.key === KEY && !PREVIEW && !$('card').open) { broken = false; points = load(); draw(); } });
+if (PREVIEW) warn(`Preview: ${PREVIEW} sample mirrors. Nothing here is saved.`);
+else if (broken) warn('Something is stored here that this page cannot read, so it has been left untouched. Bring back a copy to start again.');
+else try { if (navigator.storage && navigator.storage.persist && points.length) navigator.storage.persist(); } catch (e) {}
+draw();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # The Steeping Room after December 10
 
-Written December 10, 2026; section 10 added after Kamau's second round. Branch: `claude/steeping-room-self-guided`. Nothing here is committed, pushed, deployed or applied yet.
+Written December 10, 2026; section 10 added after Kamau's second round. Branch: `claude/steeping-room-self-guided`. **Status, December 11:** sections 1 to 10 were merged to `main` on December 10 and are live at `creativesteeping.com/steep`. The offerings table is not applied, and offerings stay off. Section 11 is not live until it is merged.
 
 ## 1. What changed, in plain words
 
@@ -162,4 +162,23 @@ The chime that ends an Active Pause stays outside the Bowls control, so a silent
 | Points of Awareness | Not proposed for the Room yet | The Room's cup already counts key presses; two counts on one page would blur |
 
 The support lines were read on December 10, 2026. Recheck them before each live week.
+
+## 11. Support lines (December 11)
+
+Kamau asked for the support line wherever it safeguards someone's experience. It now stands in these places, in both modes:
+
+| Place | What appears |
+|---|---|
+| Day 04, mirror gazing (slide and reading view) | Added inside "Before you begin" |
+| Day 05, before obstacles are written down (slide and reading view) | A new "Choose gently" box, then the support lines |
+| The offering screen | "An offering is not a crisis line", then the support lines |
+| The Active Pause on its own | Under the note beneath the writing page |
+| End of the reading view | "Care and support" |
+
+The words: "If something heavy rises, pause and reach for someone you trust. In the United States and Canada you can call or text 988. In the United Kingdom and Ireland you can call 116 123. Anywhere else, findahelpline.com lists free helplines. In immediate danger, call your local emergency number."
+
+* The numbers were read on their own pages December 11, 2026. Recheck them before each live week.
+* Everything except the offering and pause lines is added by one block in the page, `paintCare()`, with the words in `SUPPORT`. **This page has no builder in this repository: carry that block into its source before the next rebuild, or the lines will be lost.**
+* The build stamp is now `20261211-support-lines`, so you can tell which page is live.
+* Checked locally: the page's own self-check passed all 189 frames in both modes, with no console errors; the new lines were viewed on a wide screen and a phone width.
 

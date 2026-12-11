@@ -1,6 +1,6 @@
 # The Reflecting Pool: treatment
 
-`/mirror`, the dojo beside the Steeping Room at `/steep`. Home of **The Mirrorball Experiential Theory of Life in Industry**. Seat: POOL. December 10, 2026. Evidence is in `RESEARCH-REVIEW.md`; the build is in `DEVELOPER-BRIEF.md`; the revised course text is in `MIRRORBALL-GUIDE-REVISED.md`. The room is not built. Updated after Kamau's two rounds of rulings on December 10. New companions: `points-of-awareness.xlsx` (the currency, tested) and `facet-theatre.html` (a working memory theatre for the authors).
+`/mirror`, the dojo beside the Steeping Room at `/steep`. Home of **The Mirrorball Experiential Theory of Life in Industry**. Seat: POOL. December 10, 2026. Evidence is in `RESEARCH-REVIEW.md`; the build is in `DEVELOPER-BRIEF.md`; the revised course text is in `MIRRORBALL-GUIDE-REVISED.md`. The room is not built. Updated after Kamau's rulings of December 10 and 11. The guide is approved and laid out in `MIRRORBALL-GUIDE.pdf`. New companions: `points-of-awareness.xlsx` (the currency, tested), `points-of-awareness.html` (the currency, working) and `facet-theatre.html` (a working memory theatre for the authors).
 
 ## Why this room: systeming differently
 
@@ -12,11 +12,11 @@ Kamau's statement, December 10, in Kamau's words:
 
 It was inspired by a Systems.Change.Educators.Unite. (SCEU) screening of ▷ ***[Healing Systems](https://www.collectivechangelab.org/healingsystemsfilm)*** (Collective Change Lab, released November 18, 2026), which Kamau recommends to healing leaders and leaders in healing. [Host a screening](https://kinema.com/films/healing-systems-6o85k?watch=false).
 
-**The design formula for `/mirror`:** *for us to be able to system differently* (Louise Marra, in the film, as Kamau heard it). How we system can be inflexible in an interactive world, so the room is built to flex: any order, any pace, more than one angle.
+**The design formula for `/mirror`:** *for us to be able to system differently* (Louise Marra, in the film). How we system can be inflexible in an interactive world, so the room is built to flex: any order, any pace, more than one angle.
 
 Marra also offered, in the question session after the screening: *I see all of the life in you.* That is the room's posture toward a visitor. The session offered that *Marra* means garden.
 
-Before either line appears in public, confirm the wording with the film or with Louise Marra, and ask permission for the question session remark.
+Kamau attended the event live and took these notes verbatim, so the wording is settled. Permission is a separate step: ask Louise Marra before either line is printed or built into the room, above all for the question session remark.
 
 ## 1. The idea, in plain words
 
@@ -64,7 +64,7 @@ A see-saw fills the screen. On one end sits **If**, on the other **Then**. When 
 
 ### Title windows
 
-A book, study, song, or film is shown with room around it: ◇ book or study, ♪ song, ▷ film, then the title, then who made it. No quotation marks. On screen it opens as a window: the title large, the maker beneath, one line on what it can offer. The aim is that a title alone, such as ◇ ***The Gifts of Imperfection***, can be met as a possibility and carried into the day.
+A book, study, song, or film is shown with room around it: ◇ book or study · ♪ song · ▷ film, then the title, then who made it. No quotation marks. The visitor sees the key and nothing more. On screen it opens as a window: the title large, the maker beneath, one line on what it can offer. The aim is that a title alone, such as ◇ ***The Gifts of Imperfection***, can be met as a possibility and carried into the day.
 
 ## 4. The course
 
@@ -124,15 +124,19 @@ Optional cards, offered inside a pool and never required. They are untested.
 | Reflection cycle: happened, felt, pattern, how I behave in it, my choice | 7 and any pool; share only happened, felt, choose |
 | The Noticing Board: believed, noticed, chose (was Reality Dashboard) | 2 |
 | The Retelling: once as it happened to me, once from the doorway (was Akashic Edit) | 6 |
-| Hold the Note: agree who rests while who holds | 5 |
-| The Practice Review: what can I do now, who did I learn it beside, what could I show (was Mastery) | 7, and whenever a ring fills |
+| Hold the Note: you rest and they hold, and vice versa | 5 |
+| The Practice Review: what can I do now, who was my teacher, what can I now teach (was Mastery) | 7, and whenever a ring fills |
 | What shows up three times? | Between pools |
 
 The card file's tokens, ranks, and skill trees are replaced by Points of Awareness. Manus AI is credited as research facilitator on the card file.
 
 ### Points of Awareness (the currency)
 
-**One thing noticed and then recognized in action counts one.** *I noticed ______, and I ______.* It is collected, never spent, never removed by the system, never compared. It opens no locked door.
+> A point is as simple as one point. It is yours to collect: a reflectable collectable earned at your own pace, and your currency only clears with your cache.
+
+**One thing noticed and recognized in the action of learning counts one.** *I noticed ______, and I ______.* It is never spent and never compared, and it opens no locked door.
+
+**What the last clause asks of the build.** Points live on the person's own device and nothing in the room expires them. A browser can still clear a site's data without being asked (Safari does after seven days of Safari use without a visit), so the person can keep a copy and bring it back. A working study is in `points-of-awareness.html`.
 
 **The dialogue.** Each point is a short exchange: the person writes the line, and the course answers with one question from the movement they choose (Reflect, Re-orient, or Reimagine).
 
@@ -161,7 +165,7 @@ Plain count led in 90 percent of 20,000 random weightings, and in 63 percent whe
 
 A recommendation, to try: **stagger the breathing.** In a choir, singers breathe at different moments and the note carries on. Rest stops being a retreat from the work and becomes part of how the work is held.
 
-1. Before the work, name your compañeras and agree who holds while who rests.
+1. Before the work, name your compañeras, the people who nurture your mission in motion. You rest and they hold, and vice versa.
 2. Rest on a time you chose, with an Active Pause, before exhaustion chooses for you.
 3. Observe rest the way you observe a reflection: what returned, in the body, the voice, the patience?
 4. Come back and take the note, so someone else can breathe.
@@ -200,7 +204,7 @@ German, Arabic, Hebrew, Swahili, and the Japanese sense were checked in Wiktiona
 
 ### The HIA theory in cinematic æquation: Truth Bends Time
 
-◇ ***Truth Bends Time: Exploration, The Gap, and the Third Eye as Integrative Horizon*** (observed by Kamau Zuberi Akabueze; manuscript) joins this room as an HIA (HDM Insights Academy) inquiry. Its movement is *The Gap, Explore, Sample, Receive, Compare, Minimize, Update, Repeat, The Gap.* Its seven elements can sit one to a pool. This pairing is a proposal:
+◇ ***Truth Bends Time: Exploration, The Gap, and the Third Eye as Integrative Horizon*** (a research project and manuscript in development at THE ÅLïEN SCõÖL for Creative Thinking, observed by Kamau Zuberi Akabueze) joins this room as an HIA (HDM Insights Academy) inquiry. Its movement is *The Gap, Explore, Sample, Receive, Compare, Minimize, Update, Repeat, The Gap.* Its seven elements can sit one to a pool. This pairing is a proposal:
 
 | Pool | Element | Æquation on screen | The scene |
 |---|---|---|---|
@@ -212,7 +216,7 @@ German, Arabic, Hebrew, Swahili, and the Japanese sense were checked in Wiktiona
 | 6 Mending | Truth (the Arc) | What remains after resistance | Lacquer curing through days, shown in seconds |
 | 7 Choosing the light | Path | Bearing × Environment ⟶ Path | The beam leaves the room |
 
-**Where it meets if-then plans.** The manuscript names expectation as interference (预设, to set in advance), and an if-then plan sets something in advance. The line between them: a plan decides *my step*; expectation decides *what the world will do*. The first keeps the Gap open. This sentence is in the guide for approval.
+**Where it meets if-then plans.** The manuscript names expectation as interference (预设, to set in advance), and an if-then plan sets something in advance. The line between them: a plan decides *my step*; expectation decides *what the world will do*. The first keeps the Gap open. This sentence is approved and in the guide.
 
 These æquations are images for exploration, not measurements. The manuscript says its use of superposition is a metaphor, and its limitations section says the cases illustrate rather than test; keep both statements wherever it is shown. Its citations were not checked in this round.
 
@@ -287,7 +291,7 @@ The Room's engine, tuned for water: low ocean, long sine bowls (the Room already
 | `desktop.ini` | A pointer to other files, now found in `tAs Assets\tAs From The Cloud` | |
 | Mirror Mode Flashcard System (conceptual; Manus AI, research facilitator) | Six practice cards, plus three rewired from cards 5A to 5C | Tokens, ranks, skill trees, and claims of measurable consciousness change |
 | Truth Bends Time | The Gap and the process, as the HIA inquiry | Citations pending a check |
-| ▷ Healing Systems | The design formula and posture | Its remarks until confirmed |
+| ▷ Healing Systems | The design formula and posture | Its remarks until Louise Marra gives permission |
 | Cinematic Æquations | Design language, posters, "Your Image + Their Image" | Physics claims in the analysis |
 
 ## 9. QWP lens notes
@@ -320,7 +324,7 @@ Written by POOL from the lens definitions; the agents were not run. Run the coun
 |---|---|---|
 | 1 | Keep any of the four statistics? | **Ruled:** fixed. Removed, and replaced in the guide with studies that were opened and read. |
 | 2 | "Golden Opportunity"? | **Ruled:** a human frame, an encouragement to see brightness in what may be ahead. No origin claim. |
-| 3 | The cracks and light sentence? | **Ruled:** worth noting that others saw it too. A new sentence and the lineage are in the guide, awaiting approval. |
+| 3 | The cracks and light sentence? | **Ruled:** worth noting that others saw it too. A new sentence and the lineage are approved and in the guide. |
 | 4 | How long is the course? | Seven weekly pools, 60 minutes live, also open to walk alone. |
 | 5 | Must a learner have been through `/steep`? | Recommend it; do not require it. |
 | 6 | Self-guided or live first? | Build pool 1 for both, run it with a small live group, then build six. |
