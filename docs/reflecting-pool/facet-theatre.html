@@ -73,7 +73,7 @@ textarea{width:100%;min-height:86px;font:inherit;color:var(--light);background:v
 
   <section class="window" id="answer" aria-live="polite">
     <div class="glyph" id="glyph" aria-hidden="true"></div>
-    <h2 id="title"></h2>
+    <h2 id="title" tabindex="-1"></h2>
     <div class="who" id="who"></div>
     <p class="idea" id="idea"></p>
     <p class="hook" id="hook"></p>
@@ -96,7 +96,14 @@ textarea{width:100%;min-height:86px;font:inherit;color:var(--light);background:v
     <div><label for="thanks">What this work gave me</label><textarea id="thanks"></textarea></div>
   </div>
 
-  <p class="note">Why it is built this way: a picture and words together, one place for each, and trying to remember before looking. Choosing your own pictures and order is the heart of heutagogy, self-determined learning (a word from Stewart Hase and Chris Kenyon). The sound hooks are memory games, not pronunciation guides; hear each name from its owner when you can. What you type stays on this device.</p>
+  <div class="bar" role="group" aria-label="Your copy">
+    <button type="button" id="keepcopy">Keep a copy</button>
+    <button type="button" id="bring">Bring back a copy</button>
+    <input type="file" id="file" accept="application/json,.json" class="hide" aria-label="Choose a saved copy">
+  </div>
+  <p class="sub" id="say" role="status"></p>
+
+  <p class="note">Why it is built this way: a picture and words together, one place for each, and trying to remember before looking. Choosing your own pictures and order is the heart of heutagogy, self-determined learning (a word from Stewart Hase and Chris Kenyon). The sound hooks are memory games, not pronunciation guides; hear each name from its owner when you can. What you type stays in this browser. Some browsers clear it after a quiet stretch, so keep a copy.</p>
 </main>
 
 <script>
@@ -133,7 +140,7 @@ const REELS=[
  shot:"One person pushes a car toward a wall. Faint companions push beside them.",
  s:()=>`<g opacity=".35">${person(110,130)}${person(160,138)}</g>`+person(215,128)+`<g class="float"><path d="M250 220v-34l34-34h70l34 34h28v34Z" ${S}/>${circ(285,224,20,G)}${circ(385,224,20,G)}</g>`+[0,1,2,3].map(r=>[0,1].map(c=>`<rect x="${470+c*52-(r%2)*18}" y="${100+r*36}" width="48" height="32" fill="#4d636e"/>`).join("")).join("")},
 {g:"◇",t:"From a distance: spontaneous self-distancing and adaptive self-reflection",who:"Özlem Ayduk and Ethan Kross",y:2010,
- idea:"Stepping back, as an onlooker would, helped people reflect with less sting.",
+ idea:"People who stepped back, as an onlooker would, tended to feel less sting.",
  hook:"Ayduk and Kross: a duck crosses. You watch from the balcony.",
  shot:"From a high balcony you watch a small duck cross the road below.",
  s:()=>line("M20 130h190M40 130v-46M90 130v-46M140 130v-46M190 130v-46M20 84h190")+person(115,26)+line("M0 262h600","#4d636e",3)+`<g class="cross"><ellipse cx="300" cy="232" rx="38" ry="24" ${G}/>${circ(334,202,17,G)}<path d="M348 200l22 6-22 7Z" ${W}/>${line("M290 254v10M314 254v10","#D9B45A",5)}</g>`},
@@ -176,7 +183,27 @@ const REELS=[
  idea:"Rest as a refusal to be treated as a machine.",
  hook:"Hersey: her say. She says: lie down.",
  shot:"A hammock rocks between two trees. Someone rests while the world pushes on.",
- s:()=>line("M90 290V50M510 290V50","#5c7a5c",18)+`<g class="swing">`+line("M95 90Q300 300 505 90","#D9B45A",9)+circ(238,178,18,W)+line("M256 186q50 22 108 2","#F7F6F2",18)+`</g>`}
+ s:()=>line("M90 290V50M510 290V50","#5c7a5c",18)+`<g class="swing">`+line("M95 90Q300 300 505 90","#D9B45A",9)+circ(238,178,18,W)+line("M256 186q50 22 108 2","#F7F6F2",18)+`</g>`},
+{g:"♪",t:"Gracias a la vida",who:"Violeta Parra",y:1966,
+ idea:"A song of thanks to life for what lets us see, hear, and speak. Mercedes Sosa’s singing carried it far.",
+ hook:"Violeta is violet. Parra is Spanish for grapevine.",
+ shot:"A violet blooms on a grapevine that climbs around a guitar.",
+ s:()=>`<circle cx="300" cy="212" r="66" fill="#8a6243"/><circle cx="300" cy="136" r="46" fill="#8a6243"/>`+circ(300,206,20,'fill="#0A0F12"')+line("M300 150V30","#c9a06e",16)+line("M200 296C190 220 370 230 366 170S236 120 262 78s70-20 78-52","#5c9c7a",7)+`<g class="float">`+[0,1,2,3,4].map(i=>{const a=i*Math.PI*2/5-Math.PI/2;return circ(372+20*Math.cos(a),84+20*Math.sin(a),16,'fill="#9b7fd1"')}).join("")+circ(372,84,10,G)+`</g>`},
+{g:"♪",t:"Lean on Me",who:"Bill Withers",y:1972,
+ idea:"A song of leaning on one another, in turn.",
+ hook:"Withers: with us. Two lean, and neither falls.",
+ shot:"Two people lean back to back, and the arch they make holds.",
+ s:()=>line("M60 276h480","#4d636e",4)+line("M222 270L300 110","#F7F6F2",16)+line("M378 270L300 110","#D9B45A",16)+circ(276,96,22,W)+circ(324,96,22,G)+`<path class="pulse" d="M300 130l-34 76h68Z" fill="#D9B45A" opacity=".25"/>`},
+{g:"♪",t:"mirrorball",who:"Taylor Swift",y:2020,
+ idea:"A song whose singer is a mirrorball, turning to catch the light for others.",
+ hook:"Taylor Swift: a tailor, and a swift. The swift stitches mirrors.",
+ shot:"A small swift flies a thread of light around a turning mirrorball.",
+ s:()=>line("M300 0v62","#B9B7B1",3)+circ(300,150,88,'fill="#4d636e"')+`<g class="turn">`+[-2,-1,0,1,2].map(r=>[-2,-1,0,1,2].filter(c=>r*r+c*c<7).map(c=>`<rect x="${288+c*32}" y="${138+r*32}" width="24" height="24" rx="4" fill="${(r+c)%2?'#B9B7B1':'#F7F6F2'}"/>`).join("")).join("")+`</g>`+line("M60 240C140 300 330 292 420 226","#D9B45A",3)+`<g class="float"><path d="M424 224c24-12 40-40 82-46-30 18-30 34-30 40 22 4 38 18 46 36-30-18-52-14-98-30Z" ${W}/></g>`},
+{g:"◇",t:"Narrative Means to Therapeutic Ends",who:"Michael White and David Epston",y:1990,
+ idea:"A story about ourselves can be told again, from another place.",
+ hook:"White and Epston: a white page, and a stepping stone.",
+ shot:"A white page opens like a door. From a stepping stone, someone tells the moment again.",
+ s:()=>`<path d="M300 40h150v230H300Z" fill="#33454e"/><path d="M300 40l-86 30v230l86-30Z" ${W}/>`+line("M232 110l50-16M232 140l50-16M232 170l34-11","#4d636e",5)+`<ellipse class="pulse" cx="130" cy="272" rx="58" ry="15" ${G}/>`+`<g class="float">${person(130,128)}</g>`}
 ];
 
 const KEY="facet-theatre-v1";
@@ -206,6 +233,7 @@ function draw(){
   $("answer").classList.toggle("hide",hidden);
   $("ask").classList.toggle("hide",!hidden);
   $("rate").classList.toggle("hide",!(recall&&shown));
+  rated();
   $("own").value=rec(at).own;
   $("thanks").value=rec(at).thanks;
   $("own").parentElement.classList.toggle("hide",hidden);
@@ -225,9 +253,32 @@ $("mine").onclick=()=>{
   go(pick);
 };
 $("still").onclick=()=>{const on=document.body.classList.toggle("still");$("still").setAttribute("aria-pressed",on)};
-$("reveal").onclick=()=>{shown=true;draw()};
+$("reveal").onclick=()=>{shown=true;draw();$("title").focus()};
 $("ring").onclick=e=>{const b=e.target.closest("button");if(b){go(+b.dataset.i);$("ring").children[at].firstChild.focus()}};
-$("rate").onclick=e=>{const b=e.target.closest("button");if(b){rec(at).r=b.dataset.r;keep();ring()}};
+function rated(){$("rate").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===rec(at).r))}
+$("rate").onclick=e=>{const b=e.target.closest("button");if(b){rec(at).r=b.dataset.r;keep();ring();rated()}};
+/* a copy of your own pictures, so a cleared browser does not take them */
+$("keepcopy").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,facets:saved},null,2)],{type:"application/json"}));
+  a.download="facet-theatre-copy.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  $("say").textContent="Your copy is in your downloads.";
+};
+$("bring").onclick=()=>$("file").click();
+$("file").onchange=async()=>{
+  const f=$("file").files[0];$("file").value="";if(!f)return;
+  try{
+    if(f.size>1e6)throw 0;
+    const data=JSON.parse(await f.text());
+    if(!data||data.v!==1||typeof data.facets!=="object"||!data.facets)throw 0;
+    const text=v=>typeof v==="string"?v.slice(0,2000):"";
+    REELS.forEach((_,i)=>{const d=data.facets[i];if(!d)return;const mine=rec(i);
+      /* what is already on this device is kept; the copy fills what is empty */
+      mine.own=mine.own||text(d.own);mine.thanks=mine.thanks||text(d.thanks);
+      mine.r=mine.r||(["had","near","not"].includes(d.r)?d.r:"")});
+    keep();draw();$("say").textContent="Your copy is back.";
+  }catch(e){$("say").textContent="That file is not a copy from this page. Nothing was changed."}
+};
 $("own").oninput=e=>{rec(at).own=e.target.value;keep()};
 $("thanks").oninput=e=>{rec(at).thanks=e.target.value;keep()};
 draw();

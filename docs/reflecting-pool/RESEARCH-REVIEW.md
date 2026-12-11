@@ -12,7 +12,7 @@ Seat: POOL (Reflecting Pool Institute, chair of research). Date: December 10, 20
 | Exploratory claims (section 4.3) | Find the middle ground; it is fertile | Offer as inquiry, labeled; never as a finding |
 | What cannot be verified (section 5) | The human is the explorer and meaning maker; sources give foundation | Framing for the whole course |
 | Safety (section 3.7) | Elevate disclaimers where necessary | Care notes ahead of the exercises |
-| Flashcard system | Conceptual | Six practices placed, labeled conceptual |
+| Flashcard system | Conceptual | Six practices placed as practice cards |
 
 ## 1. Verdict in plain words
 
@@ -46,9 +46,9 @@ The course has a strong spine: Reflect, Re-orient, Reimagine, carried by folding
 |---|---|---|
 | Rumination and reflection are different. The first travels with distress, the second with self-knowledge. | Established distinction (correlational) | Trapnell and Campbell 1999, [summary](https://en.wikipedia.org/wiki/Self-absorption_paradox) [P] |
 | Repetitive thought can be constructive or harmful. | Established (review) | [Watkins 2008](https://ore.exeter.ac.uk/repository/handle/10871/11162) [S] |
-| Looking back on a hard memory from a distance, "fly on the wall", goes with less distress and more insight. | Established for spontaneous distancing in these studies; teaching it is a reasonable extension | [Ayduk and Kross 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC2881638) [P] |
+| Looking back on a hard memory from a distance, "fly on the wall", goes with less distress. The link with insight is weaker, and the studies are correlational. | Established for less distress in these studies; teaching it is a reasonable extension | [Ayduk and Kross 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC2881638) [P] |
 | Attention on oneself (mirrors included) invites comparison with standards. It can motivate or sting. | Established theory, much revised | [Silvia and Duval 2001](https://core.ac.uk/download/149231459.pdf) [S] |
-| Treating oneself kindly after a mistake can raise the motivation to improve. | Established in four experiments | [Breines and Chen 2012](https://doi.org/10.1177/0146167212445599) [P, abstract] |
+| Treating oneself kindly after a mistake can raise the motivation to improve. | Established in four experiments | [Breines and Chen 2012](https://doi.org/10.1177/0146167212445599) [P, read December 11] |
 
 ### 3.3 Writing, story, and other mirrors
 
@@ -83,7 +83,7 @@ What the evidence supports about presence:
 |---|---|---|
 | Picturing the steps helped students more than picturing the good grade. A 2020 online replication did not find the exam benefit. | Contested | [Pham and Taylor 1999](https://journals.sagepub.com/doi/10.1177/0146167299025002010) [S] |
 | Pleasant fantasies about the future can lower the energy to pursue it. | Established in the studies reported | [Kappes and Oettingen 2011](https://researchonline.lse.ac.uk/id/eprint/46284) [S] |
-| "If this happens, then I will do that" plans help people act (94 tests, d = .65). | Established | [Gollwitzer and Sheeran 2006](https://kops.uni-konstanz.de/entities/publication/2e749bfb-8533-437c-8203-7e788c910c5f) [P, abstract] |
+| "If this happens, then I will do that" plans help people act (94 tests, d = .65). | Established | [Gollwitzer and Sheeran 2006](https://kops.uni-konstanz.de/entities/publication/2e749bfb-8533-437c-8203-7e788c910c5f) [P, key pages read December 11] |
 | Feeling that one has grown after a hardship is generally unrelated to measured growth. | Contested field; this finding is a strong caution | [Frazier et al. 2009](https://pubmed.ncbi.nlm.nih.gov/19515115/) [S] |
 
 ### 3.6 Water, glass, paper, gold
@@ -115,7 +115,7 @@ What the evidence supports about presence:
 
 ## 4. Audit of the source folder
 
-Folder: `C:\Users\Kzaka\Dropbox\TSK\THE ALIEN SCHOOL\tÅs PLATFORMS\MIRRORBALL`. Page numbers refer to the white paper, `..._Ed.pdf` (26 pages).
+Folder: the MIRRORBALL folder in the school's own files. Page numbers refer to the white paper, `..._Ed.pdf` (26 pages).
 
 ### 4.1 Strong, carry forward
 

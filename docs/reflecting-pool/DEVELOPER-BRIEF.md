@@ -1,6 +1,6 @@
 # The Reflecting Pool: developer brief
 
-Proposal only. No application code has been written or changed. Companion files: `TREATMENT.md` (what and why), `RESEARCH-REVIEW.md` (evidence), `points-of-awareness.xlsx` (currency test), `facet-theatre.html` (a standalone prototype, not part of the site). December 10, 2026, updated after Kamau's second round. Paths are relative to `steeping-v5-laboratory\` unless stated.
+Proposal only. No application code has been written or changed. Companion files: `TREATMENT.md` (what and why), `RESEARCH-REVIEW.md` (evidence), `points-of-awareness.xlsx` (currency test), `facet-theatre.html` and `points-of-awareness.html` (standalone prototypes, not part of the site). December 10, 2026, updated December 11. Paths are relative to `steeping-v5-laboratory\` unless stated.
 
 ## 1. In plain words
 
@@ -72,7 +72,7 @@ public/shared/               sound, deck, timers, fonts (see section 3)
 | Offering | Optional note to Kamau (section 4) |
 | Care note | Shown before pool 1 and before any eyes-closed or hard-memory step; one tap away everywhere. Not hidden in a footer or collapsed by default |
 | Support line | Shown on hard prompts |
-| Practice cards | Static, optional, labeled conceptual. No tokens, ranks, or completion state |
+| Practice cards | Static, optional, labeled Practice card. No tokens, ranks, or completion state |
 | Points of Awareness | Section 4A |
 | Glossary windows | Section 4B |
 | Title windows | Section 4C |
@@ -124,7 +124,10 @@ Device-local by default. Nothing leaves the device unless the person presses a b
 ```
 
 - Number shown: `points.length`. Full rings: `Math.floor((Math.sqrt(9 + 12 * n) - 3) / 6)`. Next ring at `3 * (r + 1) * (r + 2)`.
+- Visitor line, in Kamau's words: *A point is as simple as one point. It is yours to collect: a reflectable collectable earned at your own pace, and your currency only clears with your cache.*
 - Nothing is derived from dates. No streak, rate, rank, expiry, or lock. `on` is for the person's memory and may be empty.
+- The room never expires or clears a point. Because a browser can (see *Storage can vanish* above), ship *Keep a copy* and *Bring back a copy* with the first release, and call `navigator.storage.persist()` where it exists.
+- Working study: `points-of-awareness.html`.
 - After a point is saved, show one question from the chosen movement. It never blocks the next action.
 - A person may delete their own points; the system never does.
 - Test: the same lines entered over a day or a year give the same number and rings.
@@ -227,5 +230,5 @@ If a cohort must start before phase 1 can happen, build phase 2 with its own sma
 
 - The Room's sound engine and frame code are changing now (ROOM); confirm interfaces after that merge.
 - Written reflections can open hard memories with no one present. The care note, support line, easy exit, and small-seam guidance are requirements, elevated where the step is harder.
-- The course text is `MIRRORBALL-GUIDE-REVISED.md`. Its drafted passages need Kamau's approval before any string is built from them.
+- The course text is `MIRRORBALL-GUIDE-REVISED.md`, approved December 11. Build strings from it. The laid-out edition is rebuilt from it with `python build-guide.py`.
 - A static page cannot restrict access. If the course is paid, that is a separate design.

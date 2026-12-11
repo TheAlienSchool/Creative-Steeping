@@ -68,7 +68,7 @@ The order teaches the language. A name offered before its meaning asks the visit
 
 ## Titles of works
 
-A book, study, song, or film stands without quotation marks, with room around it, so a reader can meet it as a possibility.
+A book, study, song, or film stands without quotation marks, with room around it. The key a visitor sees is the three marks and their names, nothing more: do not explain a choice that already shows itself.
 
 | Mark | Kind | In writing | Standing alone |
 |---|---|---|---|

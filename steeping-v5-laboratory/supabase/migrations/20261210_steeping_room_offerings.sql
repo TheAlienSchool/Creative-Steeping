@@ -45,8 +45,10 @@ begin
 
   -- one at a time, so the limits below hold when many arrive together
   perform pg_advisory_xact_lock(hashtext('make_offering'));
-  if exists (select 1 from offerings where observation = v_seen and inquiry = v_ask and created_at > now() - interval '1 day') then
-    return 'received';  -- the same words again are kept once
+  -- a resend that adds a name or changes the quoting answer is a new offering, so that choice is never lost
+  if exists (select 1 from offerings where observation = v_seen and inquiry = v_ask and signature = v_sign
+             and may_quote = coalesce(p_may_quote, false) and created_at > now() - interval '1 day') then
+    return 'received';  -- the same offering again is kept once
   end if;
   -- room-wide limits; no internet address or device is recorded to enforce them
   if (select count(*) from offerings where created_at > now() - interval '1 hour') >= 30
